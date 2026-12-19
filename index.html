@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="referrer" content="no-referrer">
+<title>Báo cáo thi công – S-Decoro</title>
+<link rel="icon" href="logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Narrow:wght@400;500;600;700&family=Archivo:wght@600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="khoa" class="khoa">
+  <form id="khoa-form" class="khoa-hop" autocomplete="off">
+    <img src="logo.png" alt="S-Decoro" class="khoa-logo">
+    <div class="khoa-nhan">Báo cáo nội bộ</div>
+    <h1>BÁO CÁO<br>THI CÔNG</h1>
+    <p class="khoa-mo">Nhập mật khẩu để xem báo cáo</p>
+    <input id="khoa-mk" type="password" placeholder="Mật khẩu" autocomplete="current-password" required>
+    <label class="khoa-nho"><input id="khoa-nho" type="checkbox" checked> Ghi nhớ trên máy này 30 ngày</label>
+    <button type="submit" id="khoa-nut">Xem báo cáo</button>
+    <div id="khoa-loi" class="khoa-loi" role="alert"></div>
+  </form>
+</div>
+<div id="app" hidden></div>
+<div id="ctx" class="ctx" hidden role="menu"></div>
+<div id="drawer" class="drawer" hidden><div class="drawer-hop"><div class="drawer-dau">MỤC LỤC <button type="button" id="drawer-dong" aria-label="Đóng">✕</button></div><nav id="drawer-ds"></nav><div class="drawer-goi">Mẹo: chuột phải ở bất kỳ đâu để nhảy nhanh đến mục. Giữ Shift + chuột phải để dùng menu gốc của trình duyệt.</div></div></div>
+<button type="button" id="fab" class="fab" hidden aria-label="Mục lục">☰ Mục lục</button>
+<div id="lb" class="lb" hidden><button type="button" class="lb-x" aria-label="Đóng">✕</button><button type="button" class="lb-l" aria-label="Ảnh trước">‹</button><figure><img alt=""><figcaption></figcaption></figure><button type="button" class="lb-r" aria-label="Ảnh sau">›</button></div>
+<script src="app.js"></script>
+</body>
+</html>

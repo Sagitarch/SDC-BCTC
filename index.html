@@ -289,6 +289,42 @@ table.b td{padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:t
 .nx-tt{font-size:14px;min-height:18px}
 .nx-tt.ok{color:var(--ok)}.nx-tt.loi{color:var(--red)}
 .nx-chung{background:var(--card);border:1px solid var(--line);padding:16px;margin-bottom:40px}
+.chi-form .nx-ds{display:none}
+.feed-loc{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.feed-loc .dem{margin-left:auto;font:600 12px var(--n);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.feed{display:flex;flex-direction:column}
+.fd{display:grid;grid-template-columns:40px 1fr;gap:12px;padding:12px 0;border-bottom:1px solid var(--line);animation:theVao .35s both}
+.fd:first-child{padding-top:2px}
+.fd-av{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--tile);font:700 16px var(--n);color:var(--ink2)}
+.fd.ld .fd-av{background:var(--red2);color:#fff}
+.fd-dau{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline;font-size:13px;color:var(--muted)}
+.fd-dau b{color:var(--ink);font-size:15px}
+.fd-da{display:inline-block;font:700 11px var(--n);letter-spacing:.08em;text-transform:uppercase;padding:2px 8px;border:1px solid var(--ink);color:var(--ink)}
+a.fd-da:hover{background:var(--ink);color:#fff}
+.fd-da.chung{border-color:var(--line);color:var(--muted)}
+.fd-nd{margin-top:4px;white-space:pre-line;font-size:15px}
+.feed-them{margin-top:12px;justify-self:start;align-self:flex-start}
+/* chuyển dạng xem */
+.xem-chon{display:inline-flex;border:1px solid var(--ink);flex:none}
+.xem-chon button{border:0;background:#fff;min-height:36px;padding:0 12px;font:700 11.5px var(--n);letter-spacing:.12em;text-transform:uppercase;cursor:pointer;display:inline-flex;gap:6px;align-items:center}
+.xem-chon button.on{background:var(--ink);color:#fff}
+.ds-dau .phai{display:flex;gap:12px;align-items:center}
+/* dạng danh sách (giống file tổng hợp) */
+.dsl{background:var(--card);border:1px solid var(--line);margin-bottom:30px}
+.dong{display:grid;grid-template-columns:40px minmax(0,1fr) 160px 190px 22px;align-items:center;gap:14px;padding:14px 16px;border-bottom:1px solid var(--line);transition:background .2s;animation:theVao .35s both}
+.dong:last-child{border-bottom:0}
+.dong:hover{background:#FBF9F5}
+.dong-so{width:32px;height:32px;border-radius:50%;background:var(--tile);display:grid;place-items:center;font:700 13px var(--n)}
+.dong-ten b{display:block;font:600 16.5px/1.25 var(--s)}
+.dong-ten small{display:block;font-size:13.5px;color:var(--muted);margin-top:2px}
+.dong-ten .vm{color:var(--red);font-weight:600}
+.dong-ten .gd{margin-right:6px;font-size:10px;padding:1px 6px;vertical-align:1px}
+.dong-c small{display:block;font:600 10.5px var(--n);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.dong-c b{font:700 16px var(--n)}
+.dong-c em{font-style:normal;font:700 12px var(--n);margin-left:5px}
+.dong-mui{color:var(--muted);font-size:13px}
+.dsl-nhom{padding:8px 16px;background:var(--tile);font:700 11.5px var(--n);letter-spacing:.16em;text-transform:uppercase;color:var(--ink2);display:flex;gap:8px}
+.dsl-nhom i{font-style:normal;color:var(--muted)}
 
 /* ---------- màn mật khẩu ---------- */
 .khoa{position:fixed;inset:0;z-index:300;display:grid;place-items:center;padding:24px calc(20px + var(--sr)) 24px calc(20px + var(--sl));background:var(--bg);overflow:auto}
@@ -331,6 +367,15 @@ footer{text-align:center;color:var(--muted);font:500 12px var(--n);letter-spacin
   .loc-hang::-webkit-scrollbar{display:none}
   .loc-ten{min-width:0;writing-mode:vertical-rl;transform:rotate(180deg);font-size:10px;letter-spacing:.1em}
   .luoi{grid-template-columns:1fr;gap:10px}
+  .dong{grid-template-columns:28px minmax(0,1fr) minmax(0,1fr) 14px;gap:6px 10px;padding:12px}
+  .dong-so{width:28px;height:28px;font-size:12px;grid-row:1/3;align-self:start}
+  .dong-ten{grid-column:2/4}
+  .dong-c{grid-row:2}
+  .dong-c small{font-size:9.5px;letter-spacing:.06em}
+  .dong-c b{font-size:14.5px}
+  .dong-c.kh{grid-column:2}.dong-c.db{grid-column:3}
+  .dong-mui{grid-column:4;grid-row:1/3}
+  .ds-dau{flex-wrap:wrap}
   .the-anh{aspect-ratio:16/7}
   .the-anh.rong{height:44px}
   .da-dau.co-anh{min-height:58svh}
@@ -562,7 +607,8 @@ document.addEventListener('click', e => { if (e.target.closest('[data-nha]')) { 
 const veNhaBam = () => { if (location.hash.startsWith('#/du-an/')) location.hash = '#/'; else scrollTo({ top: 0, behavior: 'smooth' }); };
 
 // ======================== TRANG CHỦ ========================
-const LOC = { g: 'all', k: 'all', vm: false };
+const LOC = { g: 'all', k: 'all', vm: false, xem: localStorage.getItem('sdk_xem') === 'ds' ? 'ds' : 'the' };
+const FEED = { loc: 'all', so: 15 };
 let cuonNha = 0;
 function veNha(huong) {
   const v = $('#view');
@@ -584,13 +630,33 @@ function veNha(huong) {
         <div class="qt">${QT.map(([k, t]) => `<button type="button" data-k="${k}" class="${LOC.k === k ? 'on' : ''}${demK(k) ? '' : ' rong'}"><b>${demK(k)}</b><span>${t}</span></button>`).join('')}</div></div>
     </div>
     <div class="ds-dau"><span class="caps">${L.length} dự án${LOC.k !== 'all' ? ' · ' + QTN[LOC.k] : ''}${LOC.g !== 'all' ? ' · ' + NHOM[LOC.g] : ''}${LOC.vm ? ' · <b>có vướng mắc</b>' : ''}</span>
-      ${LOC.g !== 'all' || LOC.k !== 'all' || LOC.vm ? '<button type="button" class="loc-xoa" data-xoa>✕ Bỏ lọc</button>' : ''}</div>
-    <div class="luoi">${L.length ? L.map((d, i) => theDA(d, i)).join('') : '<div class="trong-ds">Không có dự án phù hợp bộ lọc.</div>'}</div>
-    <div class="nhan"><b>✎</b><span>Nhận xét chung</span></div>
-    <div class="nx-chung">${khungNX('chung')}</div>
+      <span class="phai">${LOC.g !== 'all' || LOC.k !== 'all' || LOC.vm ? '<button type="button" class="loc-xoa" data-xoa>✕ Bỏ lọc</button>' : ''}
+      <span class="xem-chon" role="group" aria-label="Dạng xem"><button type="button" data-xem="the" class="${LOC.xem === 'the' ? 'on' : ''}">▦ Thẻ</button><button type="button" data-xem="ds" class="${LOC.xem === 'ds' ? 'on' : ''}">☰ Danh sách</button></span></span></div>
+    ${!L.length ? '<div class="trong-ds">Không có dự án phù hợp bộ lọc.</div>' : LOC.xem === 'ds' ? dsDA(L) : `<div class="luoi">${L.map((d, i) => theDA(d, i)).join('')}</div>`}
+    <div class="nhan"><b>✎</b><span>Nhận xét, chỉ đạo</span></div>
+    <div class="nx-chung">
+      <div class="feed-loc">${[['all', 'Tất cả'], ['ld', 'Lãnh đạo'], ['chung', 'Nhận xét chung'], ['da', 'Theo dự án']].map(([k, t]) => `<button type="button" class="chip${FEED.loc === k ? ' on' : ''}" data-feed="${k}">${t}</button>`).join('')}<span class="dem" id="feed-dem"></span></div>
+      <div class="feed" id="feed"><div class="nx-rong">Đang tải nhận xét…</div></div>
+      <div class="chi-form">${khungNX('chung')}</div>
+    </div>
   </div>`;
   $('#top-phai').innerHTML = `<span class="top-ngay">${DA.length} dự án</span>`;
   hieuUng(huong); theoDoiAnh(v); veNX();
+}
+function dsDA(L) {
+  // dạng danh sách giống file tổng hợp; nhóm theo quá trình, đang thi công lên đầu
+  let h = '', nhom = null;
+  L.forEach((d, i) => {
+    if (d.k !== nhom) { nhom = d.k; h += `<div class="dsl-nhom">${QTN[d.k]} <i>${L.filter(x => x.k === d.k).length}</i></div>`; }
+    const p = d.p;
+    h += `<a class="dong" href="#/du-an/${d.id}" style="animation-delay:${Math.min(i, 15) * 25}ms">
+      <span class="dong-so">${d.so}</span>
+      <span class="dong-ten"><b>${esc(d.ten)}</b><small><span class="gd gd-${d.k}">${esc(d.gd)}</span>${esc(d.td)}${d.mo ? ` · <span class="vm">${d.mo} vướng mắc</span>` : ''}${d.anh.length ? ` · ${d.anh.length} ảnh` : ''}</small></span>
+      <span class="dong-c kh"><small>Bàn giao kế hoạch</small><b>${p && p.htP != null ? fd(p.htP) : '—'}</b></span>
+      <span class="dong-c db"><small>Bàn giao dự báo</small><b>${p && p.htF != null ? fd(p.htF) : '—'}</b>${lechTxt(d.lech)}</span>
+      <span class="dong-mui">▶</span></a>`;
+  });
+  return `<div class="dsl">${h}</div>`;
 }
 function theDA(d, i) {
   const a = d.tong_quan[0], p = d.p;
@@ -607,7 +673,10 @@ function theDA(d, i) {
     </div></a>`;
 }
 document.addEventListener('click', e => {
-  const t = e.target.closest('[data-kpi],[data-g],[data-k],[data-xoa]'); if (!t || !t.closest('#view')) return;
+  const t = e.target.closest('[data-kpi],[data-g],[data-k],[data-xoa],[data-xem],[data-feed],[data-feed-them]'); if (!t || !t.closest('#view')) return;
+  if (t.dataset.feed) { FEED.loc = t.dataset.feed; FEED.so = 15; $$('[data-feed]').forEach(b => b.classList.toggle('on', b === t)); veFeed(); return; }
+  if (t.dataset.feedThem !== undefined) { FEED.so += 30; veFeed(); return; }
+  if (t.dataset.xem) { LOC.xem = t.dataset.xem; localStorage.setItem('sdk_xem', LOC.xem); }
   if (t.dataset.kpi) { const k = t.dataset.kpi; if (k === 'vm') { LOC.vm = !LOC.vm; LOC.k = 'all'; } else { LOC.vm = false; LOC.k = (k === 'all' || LOC.k === k) ? 'all' : k; } }
   if (t.dataset.g) LOC.g = t.dataset.g;
   if (t.dataset.k) { LOC.k = LOC.k === t.dataset.k ? 'all' : t.dataset.k; LOC.vm = false; }
@@ -838,8 +907,22 @@ async function taiNX() {
   veNX();
 }
 const gioVN = iso => { const d = new Date(iso); return isNaN(d) ? (iso || '') : d.toLocaleString('vi-VN', { hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit', year: 'numeric' }); };
+function veFeed() {
+  const el = $('#feed'); if (!el || !NX.ds) return;
+  const tenDA = id => { const d = DA.find(x => x.id === id); return d ? d.ten : id; };
+  let ds = NX.ds.slice().sort((a, b) => String(b.tg).localeCompare(String(a.tg)));
+  if (FEED.loc === 'ld') ds = ds.filter(x => /lãnh đạo/i.test(x.vai_tro));
+  if (FEED.loc === 'chung') ds = ds.filter(x => x.du_an === 'chung');
+  if (FEED.loc === 'da') ds = ds.filter(x => x.du_an !== 'chung');
+  $('#feed-dem').textContent = NX.loi ? '' : ds.length + ' nhận xét';
+  el.innerHTML = NX.loi ? `<div class="nx-tb">${esc(NX.loi)}</div>` : !ds.length ? '<div class="nx-rong">Chưa có nhận xét.</div>' :
+    ds.slice(0, FEED.so).map(x => `<div class="fd${/lãnh đạo/i.test(x.vai_tro) ? ' ld' : ''}"><span class="fd-av">${esc((x.ten || '?').trim().split(/\s+/).pop().charAt(0).toUpperCase())}</span><div>
+      <div class="fd-dau"><b>${esc(x.ten)}</b><span class="nx-vt">${esc(x.vai_tro)}</span>${x.du_an === 'chung' ? '<span class="fd-da chung">Chung</span>' : `<a class="fd-da" href="#/du-an/${esc(x.du_an)}">${esc(tenDA(x.du_an))}</a>`}<span>${esc(x.muc)}</span><span>${esc(gioVN(x.tg))}</span></div>
+      <div class="fd-nd">${esc(x.noi_dung)}</div></div></div>`).join('') + (ds.length > FEED.so ? `<button type="button" class="nut feed-them" data-feed-them>Xem thêm ${ds.length - FEED.so} nhận xét</button>` : '');
+}
 function veNX() {
   if (!NX.ds) return;
+  veFeed();
   $$('[data-nx]').forEach(box => {
     const ds = NX.ds.filter(x => x.du_an === box.dataset.nx).sort((a, b) => String(b.tg).localeCompare(String(a.tg)));
     const tb = $('.nx-tb', box); tb.hidden = !NX.loi; tb.textContent = NX.loi;

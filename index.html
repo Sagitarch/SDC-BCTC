@@ -288,6 +288,15 @@ table.b td{padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:t
 .nx-form button:disabled{opacity:.5}
 .nx-tt{font-size:14px;min-height:18px}
 .nx-tt.ok{color:var(--ok)}.nx-tt.loi{color:var(--red)}
+.tk-luoi{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px}
+.tk-anh{position:relative;aspect-ratio:4/3;border:0;padding:0;background:var(--tile) center/cover;cursor:zoom-in;overflow:hidden}
+.tk-anh span{position:absolute;left:0;right:0;bottom:0;padding:6px 8px;background:linear-gradient(transparent,rgba(20,18,16,.75));color:#fff;font:600 11.5px var(--n);letter-spacing:.06em;text-align:left}
+.tk-link{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.tk-link:first-child{margin-top:0}
+.tk-link a{display:inline-flex;align-items:center;gap:8px;min-height:42px;padding:0 16px;border:1px solid var(--ink);font:700 12.5px var(--n);letter-spacing:.1em;text-transform:uppercase}
+.tk-link a:hover{background:var(--ink);color:#fff}
+.tk-cho{display:flex;gap:12px;align-items:center;padding:6px 2px;color:var(--muted)}
+.tk-cho b{display:grid;place-items:center;width:44px;height:44px;flex:none;border:1px dashed #C9C0B2;font:700 13px var(--n);color:var(--muted)}
 .nx-chung{background:var(--card);border:1px solid var(--line);padding:16px;margin-bottom:40px}
 .chi-form .nx-ds{display:none}
 .feed-loc{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
@@ -401,6 +410,7 @@ footer{text-align:center;color:var(--muted);font:500 12px var(--n);letter-spacin
   table.b td::before{content:attr(data-l);color:var(--muted);font:600 11.5px var(--n);letter-spacing:.08em;text-transform:uppercase}
   .gh,.gr,.gp{grid-template-columns:170px 1fr}
   .gt{min-width:760px}
+  .tk-luoi{grid-template-columns:1fr 1fr;gap:6px}
   .nx-form .h2c{grid-template-columns:1fr 1fr}
   .nx-form .h2c input{grid-column:1/-1}
   .xa-slide{padding:4px 8px}.xa-nut{display:none}.xa-ds button{width:52px;height:40px}
@@ -724,10 +734,15 @@ function veDuAn(d) {
       <div class="vt">${esc(x.noi_dung)}</div>${vk([['Đề xuất giải quyết', x.de_xuat], ['Đơn vị xử lý (đề xuất)', x.phu_trach || W], ['Hạn xử lý', x.han || W]])}</div>`).join('');
   const htHtml = ht && ht.ngay ? `<div class="ht"><div><span class="caps">Tình hình</span><p>${esc(ht.tinh_hinh) || '—'}</p></div><div><span class="caps">Vướng mắc</span><p>${esc(ht.vuong_mac) || 'Không có'}</p></div><div><span class="caps">Đề xuất</span><p>${esc(ht.de_xuat) || '—'}</p></div></div>` : '';
   const laDT = matchMedia('(max-width:700px)').matches;
+  const tk = d.tk3d || { anh: [], link: [] };
+  const tkHtml = (tk.anh.length ? `<div class="tk-luoi">${tk.anh.map((a, i) => `<button type="button" class="tk-anh" data-tk="${i}" data-a="${a.f}" aria-label="Xem ảnh 3D ${i + 1}">${a.cap ? `<span>${esc(a.cap)}</span>` : ''}</button>`).join('')}</div>` : '')
+    + (tk.link.length ? `<div class="tk-link">${tk.link.map(l => `<a href="${esc(l.url)}" target="_blank" rel="noopener noreferrer">${esc(l.ten)} ↗</a>`).join('')}</div>` : '')
+    || '<div class="tk-cho"><b>3D</b><span>Chưa cập nhật hình ảnh thiết kế 3D. Ảnh hoặc link Google Drive sẽ được bổ sung sau.</span></div>';
   let k = 0; const so = () => so2(++k);
   const cacMuc = [
     htHtml ? muc(so(), 'Hiện trường ' + ht.ngay.split('-').reverse().join('/'), esc(ht.tinh_hinh), htHtml, false, true) : '',
     muc(so(), 'Thông tin dự án', p ? esc(p.hd) : esc(d.gd), kvHtml),
+    muc(so(), 'Hình ảnh thiết kế 3D', tk.anh.length || tk.link.length ? [tk.anh.length ? tk.anh.length + ' ảnh' : '', tk.link.length ? tk.link.length + ' link' : ''].filter(Boolean).join(' · ') : 'Chưa cập nhật', tkHtml),
     p ? muc(so(), 'Mốc tiến độ', 'Bước ' + d.buoc + '/23 · ' + esc(ST[d.buoc][0]), `<div class="mc-chon"><button type="button" data-mc="ds" class="${laDT ? 'on' : ''}">Danh sách</button><button type="button" data-mc="bd" class="${laDT ? '' : 'on'}">Biểu đồ</button></div>
         <div class="mc-ds"${laDT ? '' : ' hidden'}>${mocDs(p)}</div><div class="mc-bd"${laDT ? ' hidden' : ''}>${gantt(p)}</div>`) : '',
     p ? muc(so(), 'Gói thầu', f.goi ? f.goi.length + ' mục' : 'Chưa có thông tin', bang(HG, f.goi)) : '',
@@ -758,6 +773,8 @@ function veDuAn(d) {
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-mc]');
   if (b) { const g = b.closest('.mm-than'); $$('[data-mc]', g).forEach(x => x.classList.toggle('on', x === b)); $('.mc-ds', g).hidden = b.dataset.mc !== 'ds'; $('.mc-bd', g).hidden = b.dataset.mc !== 'bd'; return; }
+  const tkb = e.target.closest('[data-tk]');
+  if (tkb) { const d = DA.find(x => location.hash === '#/du-an/' + x.id); if (d) moLB(d.tk3d.anh.map(a => ({ ...a, tag: d.ten_ngan, nhom: 'Thiết kế 3D' })), +tkb.dataset.tk); return; }
   const m = e.target.closest('[data-mo-het]');
   if (m) { const ds = $$('details.mm', $('#view')), mo = !ds.every(x => x.open); ds.forEach(x => { x.open = mo; }); m.textContent = mo ? 'Đóng tất cả' : 'Mở tất cả'; }
 });

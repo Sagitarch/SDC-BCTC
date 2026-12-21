@@ -93,10 +93,12 @@ button{font-family:inherit;color:inherit}
 .tien{height:6px;background:var(--tile);margin-top:4px;position:relative;overflow:hidden}
 .tien i{position:absolute;left:0;top:0;bottom:0;background:var(--ok)}
 .tien-chu{font-size:12.5px;color:var(--muted)}
-.the-chan{display:grid;grid-template-columns:1fr 1fr auto;gap:8px;margin-top:auto;padding-top:10px;border-top:1px dashed var(--line)}
+.the-chan{display:grid;grid-template-columns:auto auto 1fr auto;justify-content:space-between;column-gap:14px;gap:8px;margin-top:auto;padding-top:10px;border-top:1px dashed var(--line)}
 .the-chan small{display:block;font:600 10.5px var(--n);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
 .the-chan b{font:700 15px var(--n)}
 .the-chan em{font-style:normal;font:700 12px var(--n);margin-left:4px}
+.the-chan .ch b{color:var(--red);white-space:nowrap}.the-chan .ch.k b{color:var(--muted)}.the-chan .ch i{display:block;font:600 12px/1.25 var(--n);color:var(--red)}
+.sl-khau{display:block;font:600 13px var(--n);opacity:.85}
 .tre{color:var(--red)}.som{color:var(--ok)}
 .the-chan .vm{text-align:right}.the-chan .vm b{color:var(--red)}.the-chan .vm.k b{color:var(--muted)}
 .trong-ds{padding:40px 16px;text-align:center;color:var(--muted);background:var(--card);border:1px dashed var(--line)}
@@ -112,7 +114,7 @@ button{font-family:inherit;color:inherit}
 @keyframes chuVao{from{opacity:0;transform:translateY(18px)}}
 .da-gd{display:flex;gap:8px;flex-wrap:wrap;align-items:baseline;font-size:15.5px}
 .co-anh .da-gd{color:#ECE5DA}
-.so-lieu{display:grid;grid-template-columns:repeat(4,auto);justify-content:start;margin-top:18px;border-top:1px solid var(--line);animation:chuVao .6s .15s both}
+.so-lieu{display:grid;grid-template-columns:repeat(5,auto);justify-content:start;margin-top:18px;border-top:1px solid var(--line);animation:chuVao .6s .15s both}
 .co-anh .so-lieu{border-color:rgba(255,255,255,.25)}
 .so-lieu div{padding:10px 34px 0 0}
 .so-lieu .caps{color:var(--muted);letter-spacing:.1em;font-size:11px}
@@ -611,6 +613,34 @@ DA.forEach(d => {
     d.xong = xong; d.buoc = cur;
   }
 });
+// chậm kế hoạch: bao nhiêu ngày, ở khâu nào (null = chưa có số liệu chậm)
+const KHAU = i => i <= 2 ? 'Khảo sát' : i <= 9 ? 'Thiết kế' : i <= 14 ? 'Đấu thầu' : i <= 16 ? 'Hợp đồng, tạm ứng' : i <= 20 ? 'Thi công' : 'Bàn giao';
+function tinhCham(d) {
+  const p = d.p;
+  if (!p) return d.rieng.cham && d.rieng.cham.ngay ? { so: d.rieng.cham.ngay + ' ngày', khau: d.rieng.cham.khau || '', ct: '' } : null;
+  const nay = pd(D.today), tre = [];
+  for (let i = 1; i <= 18; i++) {
+    const o = p.s[i] || {}; if (o.st === 'done' || o.st === 'skip') continue;
+    const kh = p.pl.E[i];
+    let n = diff(p.fc.E[i], kh) || 0;
+    if (n <= 0 && o.st === 'doing' && (o.p || {}).e) n = diff(nay, kh) || 0;   // quá hạn mà chưa xong
+    if (n > 0) tre.push([i, n]);
+  }
+  const ct = tre.map(([i, n]) => `${ST[i][0]}: ${n} ngày`).join(' · ');
+  // khâu gây chậm: bước trễ đầu tiên, hoặc bước đang làm dở đứng trước nó
+  const khau = tre.length ? KHAU(Math.min(tre[0][0], d.buoc || 99)) : 'Bàn giao';
+  if (d.lech > 0) return { so: d.lech + ' ngày', khau, ct };
+  if (tre.length) return { so: tre[0][1] + ' ngày', khau, ct };
+  // chậm so với HĐ thiết kế: chỉ có trong nội dung vướng mắc đang mở
+  const mo = d.iss.filter(x => x.st === 'open').map(x => x.t);
+  for (const t of mo) { const m = t.match(/chậm (?:khoảng |~)(\d+) tháng/i); if (m) return { so: `~${m[1]} tháng`, khau: 'Thiết kế, so với HĐ', ct: '' }; }
+  if (mo.some(t => /^Thiết kế chậm so với hợp đồng/i.test(t))) return { so: 'Chưa rõ', khau: 'Thiết kế, so với HĐ', ct: '' };
+  return null;
+}
+DA.forEach(d => {
+  d.cham = tinhCham(d);
+  if (d.p && d.lech > 0) d.p.kv = d.p.kv.map(([k, x]) => [k, k === 'Nhận định tiến độ' ? String(x).replace(/^Trễ \d+ ngày/, `Trễ ${d.lech} ngày`) : x]);
+});
 const lvSo = d => d.p ? { K: 0, G: 1, B: 2 }[d.p.lv] : 3;
 // mới cập nhật lên đầu; cùng ngày thì đang thi công trước
 DA.sort((a, b) => String(b.cap_nhat).localeCompare(String(a.cap_nhat)) || UU.indexOf(a.k) - UU.indexOf(b.k) || lvSo(a) - lvSo(b) || ((a.p && a.p.htF) || 9e15) - ((b.p && b.p.htF) || 9e15));
@@ -670,7 +700,7 @@ function dsDA(L) {
     const p = d.p;
     h += `<a class="dong" href="#/du-an/${d.id}" style="animation-delay:${Math.min(i, 15) * 25}ms">
       <span class="dong-so">${d.so}</span>
-      <span class="dong-ten"><b>${esc(d.ten)}</b><small><span class="gd gd-${d.k}">${esc(d.gd)}</span>${esc(d.td)}${d.mo ? ` · <span class="vm">${d.mo} vướng mắc</span>` : ''}${d.anh.length ? ` · ${d.anh.length} ảnh` : ''}</small></span>
+      <span class="dong-ten"><b>${esc(d.ten)}</b><small><span class="gd gd-${d.k}">${esc(d.gd)}</span>${esc(d.td)}${d.mo ? ` · <span class="vm">${d.mo} vướng mắc</span>` : ''}${d.cham ? ` · <span class="vm">chậm ${esc(d.cham.so.replace('Chưa rõ', 'chưa rõ số ngày'))} (${esc(d.cham.khau)})</span>` : ''}${d.anh.length ? ` · ${d.anh.length} ảnh` : ''}</small></span>
       <span class="dong-c kh"><small>Bàn giao kế hoạch</small><b>${p && p.htP != null ? fd(p.htP) : '—'}</b></span>
       <span class="dong-c db"><small>Bàn giao dự báo</small><b>${p && p.htF != null ? fd(p.htF) : '—'}</b>${lechTxt(d.lech)}</span>
       <span class="dong-mui">▶</span></a>`;
@@ -687,8 +717,9 @@ function theDA(d, i) {
       <div class="the-cn">Cập nhật ${ngayCN(d)}</div>
       <div class="the-gd"><span class="gd gd-${d.k}">${esc(d.gd)}</span><span>${esc(d.td)}</span></div>
       ${p ? `<div class="tien"><i style="width:${(d.xong / 23 * 100).toFixed(0)}%"></i></div><div class="tien-chu">Bước ${d.buoc}/23 · ${esc(ST[d.buoc][0])}</div>` : d.rieng.tien_do != null ? `<div class="tien"><i style="width:${d.rieng.tien_do}%"></i></div>` : ''}
-      <div class="the-chan">${p ? `<div><small>Bàn giao KH</small><b>${esc(p.htP == null ? '—' : fd(p.htP))}</b></div><div><small>Bàn giao dự báo</small><b>${esc(p.htF == null ? '—' : fd(p.htF))}</b>${lechTxt(d.lech)}</div>`
+      <div class="the-chan">${p ? `<div><small>Bàn giao KH</small><b>${esc(p.htP == null ? '—' : fd(p.htP))}</b></div><div><small>Bàn giao dự báo</small><b>${esc(p.htF == null ? '—' : fd(p.htF))}</b></div>`
         : `<div><small>Giai đoạn</small><b>${esc(d.gd)}</b></div><div><small>Ảnh hiện trường</small><b>${d.anh.length}</b></div>`}
+        <div class="ch${d.cham ? '' : ' k'}"><small>Chậm KH</small><b>${d.cham ? esc(d.cham.so) : '—'}</b>${d.cham ? `<i>${esc(d.cham.khau)}</i>` : ''}</div>
         <div class="vm${d.mo ? '' : ' k'}"><small>Vướng mắc</small><b>${so2(d.mo)}</b></div></div>
     </div></a>`;
 }
@@ -735,7 +766,7 @@ function dauBuoc(d) {
 }
 function veDuAn(d) {
   const p = d.p, ht = d.hien_truong, a0 = d.tong_quan[0], f = d.fin || {};
-  const kv = p ? [['Mã dự án', p.ma], ['Mức độ', LVN2[p.lv]], ['Hợp đồng', p.hd], ['Ký HĐ thi công', F(p.hdF)], ['Khởi công', F(p.kcF)], ['Hoàn thành thi công', F(p.tcF)], ['Bàn giao (kế hoạch)', F(p.htP)], ['Bàn giao (dự báo)', F(p.htF)], ['Quyết toán', F(p.qtF)], ...p.kv] : d.rieng.thong_tin;
+  const kv = p ? [['Mã dự án', p.ma], ['Mức độ', LVN2[p.lv]], ['Hợp đồng', p.hd], ['Ký HĐ thi công', F(p.hdF)], ['Khởi công', F(p.kcF)], ['Hoàn thành thi công', F(p.tcF)], ['Bàn giao (kế hoạch)', F(p.htP)], ['Bàn giao (dự báo)', F(p.htF)], ...(d.cham ? [['Chậm kế hoạch', `${d.cham.so} – khâu ${d.cham.khau}${d.cham.ct ? ' (' + d.cham.ct + ')' : ''}`]] : []), ['Quyết toán', F(p.qtF)], ...p.kv] : d.rieng.thong_tin;
   const kvHtml = `<div class="kv">${kv.map(([k, x]) => `<div><span>${esc(k)}</span><b class="${x === W ? 'wait' : ''}">${esc(x)}</b></div>`).join('')}</div>`;
   const vk = r => `<div class="vk">${r.map(([k, y]) => `<div><span>${k}</span><b class="${y === W ? 'wait' : ''}">${esc(y)}</b></div>`).join('')}</div>`;
   const issHtml = p ? d.iss.map(x => `<div class="vmc${x.st === 'done' ? ' ok' : ''}"><div class="vh"><span>${esc(x.id)}</span>${x.st === 'done' ? `<span class="tag d">Đã xử lý ${esc(x.dd || '')}</span>` : '<span class="tag q">Đang mở</span>'}<span class="src">${esc(x.src)} · ${esc(x.d)}</span></div>
@@ -767,7 +798,7 @@ function veDuAn(d) {
       <h1>${esc(d.ten)}</h1>
       <div class="da-gd"><span class="gd gd-${d.k}">${esc(d.gd)}</span><span>${esc(d.td)}</span></div>
       <div class="so-lieu">${p ? `<div><span class="caps">Bàn giao kế hoạch</span><b>${esc(F(p.htP))}</b></div><div><span class="caps">Bàn giao dự báo</span><b>${esc(F(p.htF))}${lechTxt(d.lech)}</b></div>` : `<div><span class="caps">Giai đoạn</span><b>${esc(d.gd)}</b></div>`}
-        <div><span class="caps">Vướng mắc mở</span><b class="${d.mo ? 'tre' : ''}">${so2(d.mo)}</b></div>${d.anh.length ? `<div><span class="caps">Ảnh hiện trường</span><b>${d.anh.length}</b></div>` : ''}</div>
+        ${d.cham ? `<div><span class="caps">Chậm kế hoạch</span><b class="tre">${esc(d.cham.so)}</b><span class="sl-khau">${esc(d.cham.khau)}</span></div>` : ''}<div><span class="caps">Vướng mắc mở</span><b class="${d.mo ? 'tre' : ''}">${so2(d.mo)}</b></div>${d.anh.length ? `<div><span class="caps">Ảnh hiện trường</span><b>${d.anh.length}</b></div>` : ''}</div>
     </div></section>
     <div class="khung">
       ${p ? dauBuoc(d) : ''}

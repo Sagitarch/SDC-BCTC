@@ -464,6 +464,10 @@ const ioAnh = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersect
 const theoDoiAnh = r => $$('[data-a]', r).forEach(el => ioAnh.observe(el));
 
 function chay(D) {
+// ngày cập nhật luôn là ngày hiện tại (giờ VN); tiến độ, số ngày trễ cũng tính theo ngày này
+D.ngay_so_lieu = D.today;
+const nayVN = new Date().toLocaleDateString('sv-SE', { timeZone: 'Asia/Ho_Chi_Minh' });
+if (nayVN > D.ngay_bao_cao) { D.ngay_bao_cao = nayVN; D.today = nayVN.split('-').reverse().join('/'); }
 const W="Chờ thêm thông tin", TODAY=D.today;
 const Dn=t=>`<span class="tag d">${t}</span>`, Q=t=>`<span class="tag q">${t}</span>`, T=t=>`<span class="tag">${t}</span>`;
 
@@ -612,7 +616,7 @@ const lechTxt = n => n ? `<em class="${n > 0 ? 'tre' : 'som'}">${n > 0 ? '+' : '
 
 // ---------- thanh trên ----------
 $('#top').innerHTML = `<button class="nha" data-nha aria-label="Về trang chủ"><img src="logo.png" alt="S-Decoro"><span class="top-ten">Báo cáo tổng hợp dự án<small>Cập nhật ${esc(D.today)}</small></span></button><span class="top-phai" id="top-phai"></span>`;
-$('#chan').textContent = `S-Decoro · Báo cáo nội bộ · Cập nhật ${D.today}`;
+$('#chan').textContent = `S-Decoro · Báo cáo nội bộ · Cập nhật ${D.today} · Số liệu nhập ngày ${D.ngay_so_lieu}`;
 document.addEventListener('click', e => { if (e.target.closest('[data-nha]')) { e.preventDefault(); veNhaBam(); } });
 const veNhaBam = () => { if (location.hash.startsWith('#/du-an/')) location.hash = '#/'; else scrollTo({ top: 0, behavior: 'smooth' }); };
 

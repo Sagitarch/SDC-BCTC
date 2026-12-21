@@ -44,8 +44,9 @@ button{font-family:inherit;color:inherit}
 
 /* ---------- trang chủ: dashboard ---------- */
 .dau{padding:30px 0 6px}
-.dau h1{margin:4px 0 6px;font:800 clamp(28px,4vw,46px)/1 var(--s);text-transform:uppercase;letter-spacing:-.01em}
-.dau h1 em{font-style:normal;color:var(--red2)}
+.dau-loai{margin:10px 0 4px;color:var(--red2)}
+.dau h1{margin:4px 0 6px;font:800 clamp(28px,4vw,46px)/1.18 var(--s);text-transform:uppercase;letter-spacing:-.01em}
+.dau h1 em{font-style:normal;white-space:nowrap;color:var(--red2)}
 .dau p{margin:0;color:var(--muted)}
 .kpi{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin:22px 0 18px}
 .kpi button{background:var(--card);border:1px solid var(--line);padding:12px 14px;text-align:left;cursor:pointer;min-height:84px;transition:border-color .2s,box-shadow .2s}
@@ -636,8 +637,9 @@ function veNha(huong) {
   const kpi = [['all', 'Dự án', dsG.length], ['tc', 'Đang thi công', demK('tc')], ['bv', 'Thiết kế', dsG.filter(d => /ks|cc|bv/.test(d.k)).length],
     ['ct', 'Chào thầu, HĐ', dsG.filter(d => /ct|tu/.test(d.k)).length], ['nt', 'Nghiệm thu, bàn giao', demK('nt')], ['vm', 'Vướng mắc mở', dsG.reduce((s, d) => s + d.mo, 0)]];
   v.innerHTML = `<div class="khung">
-    <div class="dau"><div class="caps" style="color:var(--red2)">S-Decoro · Shophouse · Nhà mẫu · VPBH, văn phòng</div>
-      <h1>Tổng quan <em>dự án</em></h1><p>Tiến độ theo quy trình chuẩn 23 bước. Chạm vào một dự án để xem chi tiết. Cập nhật ${esc(D.today)}.</p></div>
+    <div class="dau"><div class="caps" style="color:var(--red2)">S-Decoro</div>
+      <h1>Báo cáo tổng hợp <em>các dự án</em></h1><p>Cập nhật ${esc(D.today)}</p>
+      <div class="caps dau-loai">Shophouse · Nhà mẫu · VPBH, văn phòng</div></div>
     <div class="kpi">${kpi.map(([k, t, n]) => `<button type="button" data-kpi="${k}" class="${k === 'vm' ? 'do' : ''}${(k === 'vm' ? LOC.vm : !LOC.vm && LOC.k === k && k !== 'all') || (k === 'all' && LOC.k === 'all' && !LOC.vm) ? ' on' : ''}"><span class="caps">${t}</span><b>${so2(n)}</b></button>`).join('')}</div>
     <div class="loc">
       <div class="loc-hang"><span class="loc-ten">Hạng mục</span>

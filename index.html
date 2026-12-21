@@ -609,7 +609,7 @@ DA.forEach(d => {
     d.xong = xong; d.buoc = cur;
   }
 });
-const lvSo = d => d.p ? { K: 0, G: 1, B: 2 }[d.p.lv] : 1;
+const lvSo = d => d.p ? { K: 0, G: 1, B: 2 }[d.p.lv] : 3;
 DA.sort((a, b) => UU.indexOf(a.k) - UU.indexOf(b.k) || lvSo(a) - lvSo(b) || ((a.p && a.p.htF) || 9e15) - ((b.p && b.p.htF) || 9e15));
 DA.forEach((d, i) => { d.so = i + 1; });
 const lechTxt = n => n ? `<em class="${n > 0 ? 'tre' : 'som'}">${n > 0 ? '+' : '−'}${Math.abs(n)}</em>` : '';
@@ -680,7 +680,7 @@ function theDA(d, i) {
       <div class="the-nhom">${esc(NHOM[d.g] || '')}${d.ma ? ' · ' + esc(d.ma) : ''}${p && p.lv === 'K' ? ' · <span class="tre">Khẩn</span>' : ''}</div>
       <h3>${esc(d.ten)}</h3>
       <div class="the-gd"><span class="gd gd-${d.k}">${esc(d.gd)}</span><span>${esc(d.td)}</span></div>
-      ${p ? `<div class="tien"><i style="width:${(d.xong / 23 * 100).toFixed(0)}%"></i></div><div class="tien-chu">Bước ${d.buoc}/23 · ${esc(ST[d.buoc][0])}</div>` : ''}
+      ${p ? `<div class="tien"><i style="width:${(d.xong / 23 * 100).toFixed(0)}%"></i></div><div class="tien-chu">Bước ${d.buoc}/23 · ${esc(ST[d.buoc][0])}</div>` : d.rieng.tien_do != null ? `<div class="tien"><i style="width:${d.rieng.tien_do}%"></i></div>` : ''}
       <div class="the-chan">${p ? `<div><small>Bàn giao KH</small><b>${esc(p.htP == null ? '—' : fd(p.htP))}</b></div><div><small>Bàn giao dự báo</small><b>${esc(p.htF == null ? '—' : fd(p.htF))}</b>${lechTxt(d.lech)}</div>`
         : `<div><small>Giai đoạn</small><b>${esc(d.gd)}</b></div><div><small>Ảnh hiện trường</small><b>${d.anh.length}</b></div>`}
         <div class="vm${d.mo ? '' : ' k'}"><small>Vướng mắc</small><b>${so2(d.mo)}</b></div></div>
@@ -752,7 +752,7 @@ function veDuAn(d) {
     p ? muc(so(), 'Gói thầu', f.goi ? f.goi.length + ' mục' : 'Chưa có thông tin', bang(HG, f.goi)) : '',
     p ? muc(so(), 'Thanh toán', f.tt ? f.tt.length + ' đợt' : 'Chưa có thông tin', bang(HT, f.tt)) : '',
     p ? muc(so(), 'Dòng tiền', f.dt ? f.dt.length + ' tháng' : 'Chưa có thông tin', bang(HD, f.dt)) : '',
-    muc(so(), 'Vướng mắc, đề xuất', d.mo ? d.mo + ' đang mở' : (issHtml ? 'Đã xử lý hết' : 'Không có'), issHtml, d.mo > 0),
+    muc(so(), 'Vướng mắc, đề xuất', d.mo ? d.mo + ' đang mở' : (issHtml ? 'Đã xử lý hết' : p ? 'Không có' : 'Chưa có thông tin'), issHtml, d.mo > 0),
     muc(so(), 'Nhận xét, chỉ đạo', `<span data-nx-dem="${d.id}">Đang tải…</span>`, khungNX(d.id)),
   ].join('');
   const v = $('#view');

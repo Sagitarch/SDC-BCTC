@@ -69,7 +69,7 @@ textarea{min-height:84px;resize:vertical}
 </head>
 <body>
 <div class="khung">
-  <header><img src="logo.png" alt="S-Decoro"><b>Duyệt phiếu công trường<small id="tg-tai"></small></b><button class="nut phu" id="nut-tai" type="button" hidden>Tải lại</button></header>
+  <header><img src="logo.png" alt="S-Decoro"><b>Duyệt phiếu công trường<small id="tg-tai"></small></b><a href="quan-ly.html" style="margin-left:auto;color:inherit;font-weight:600;font-size:14px">Quản lý dự án ›</a><button class="nut phu" id="nut-tai" type="button" style="margin-left:0" hidden>Tải lại</button></header>
   <form class="khoa" id="khoa" hidden><b>Nhập khóa duyệt</b><span class="ghi">Mở trang này bằng link duyệt riêng của bạn thì không cần nhập.</span><input type="password" id="k" autocomplete="off"><div class="loi" id="loi-k" role="alert"></div><button class="nut" type="submit">Mở</button></form>
   <main id="chinh" hidden>
     <div class="tab" id="tab"></div>
@@ -109,11 +109,11 @@ async function tai(giuTab) {
   } finally { $('#nut-tai').disabled = false; }
 }
 function ve() {
-  $('#tab').innerHTML = NHOM.map(([k, t, tt]) => { const n = tt ? DS.filter(p => tt.includes(p.trang_thai)).length : MA.length; return `<button type="button" data-tab="${k}" class="${TAB === k ? 'on' : ''}">${t}<i>${n}</i></button>`; }).join('');
+  $('#tab').innerHTML = NHOM.map(([k, t, tt]) => { const n = tt ? DS.filter(p => tt.includes(p.trang_thai)).length : MA.filter(m => m.con).length; return `<button type="button" data-tab="${k}" class="${TAB === k ? 'on' : ''}">${t}<i>${n}</i></button>`; }).join('');
   const o = $('#ds');
   if (TAB === 'ma') {
     const goc = location.href.replace(/duyet\.html.*$/, '');
-    o.innerHTML = `<div class="p"><div class="p-dau"><h2>Link gửi phiếu của từng công trường</h2><span>Gửi link này cho người báo cáo ở công trường. Ai có link đều gửi được phiếu cho dự án đó.</span></div>${MA.filter(m => m.con).map(m => `<div class="ma"><div><b>${esc(m.ten)}</b><code>${esc(goc)}phieu.html#m=${esc(m.ma)}</code></div><button type="button" class="nut phu" data-chep="${esc(goc)}phieu.html#m=${esc(m.ma)}">Chép link</button></div>`).join('') || '<div class="trong">Chưa có mã gửi phiếu.</div>'}</div>`;
+    o.innerHTML = `<div class="p"><div class="p-dau"><h2>Link gửi phiếu</h2><span>Link chung: người gửi tự chọn dự án rồi điền phiếu. Link riêng: chỉ gửi được cho đúng một dự án. Ai có link đều gửi được phiếu.</span></div>${MA.filter(m => m.con).map(m => `<div class="ma"><div><b>${esc(m.ten)}</b><code>${esc(goc)}phieu.html#m=${esc(m.ma)}</code></div><button type="button" class="nut phu" data-chep="${esc(goc)}phieu.html#m=${esc(m.ma)}">Chép link</button></div>`).join('') || '<div class="trong">Chưa có mã gửi phiếu.</div>'}</div>`;
     return;
   }
   const tt = NHOM.find(n => n[0] === TAB)[2], L = DS.filter(p => tt.includes(p.trang_thai));

@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#FFFFFF">
+<title>Quản lý dự án</title>
+<link rel="icon" href="logo.png">
+<style>
+:root{--bg:#F6F4F0;--card:#FFFFFF;--ink:#1E1C19;--muted:#7D766B;--line:#E5DFD5;--tile:#EFEAE2;--red:#B23A1F;--red2:#D9502C;--ok:#3F7A4C;--amber:#A8741A;--blue:#4E6B88}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 15.5px/1.5 -apple-system,"Segoe UI",Arial,sans-serif;-webkit-tap-highlight-color:transparent}
+.khung{max-width:980px;margin:0 auto;padding:0 16px 110px}
+header{display:flex;align-items:center;gap:12px;padding:14px 0;border-bottom:1px solid var(--line);margin-bottom:16px;flex-wrap:wrap}
+header img{height:36px}
+header b{font-size:13px;letter-spacing:.14em;text-transform:uppercase}
+header small{display:block;color:var(--muted);font-size:12px;letter-spacing:.04em;text-transform:none;font-weight:400}
+header a{margin-left:auto;color:var(--ink);font-weight:600;font-size:14px}
+button{font-family:inherit;color:inherit;cursor:pointer}
+.nut{font:700 13px inherit;font-family:inherit;letter-spacing:.12em;text-transform:uppercase;padding:12px 16px;border:1px solid var(--ink);background:var(--ink);color:#fff}
+.nut.phu{background:#fff;color:var(--ink)}
+.nut:disabled{opacity:.45;cursor:default}
+.tab{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.tab button{min-height:38px;padding:0 14px;border:1px solid var(--line);background:#fff;border-radius:999px;font-weight:600;font-size:14px}
+.tab button.on{background:var(--ink);border-color:var(--ink);color:#fff}
+label{display:block;font-size:11.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+input[type=text],input[type=password],input[type=number],select{width:100%;font:15.5px/1.45 inherit;font-family:inherit;padding:9px 10px;border:1px solid #CFC6B8;background:#fff;color:var(--ink);border-radius:0}
+.ghi{color:var(--muted);font-size:13.5px;margin:0 0 12px}
+.loi{color:var(--red);font-weight:600}
+.khoa{max-width:380px;margin:60px auto;background:#fff;border:1px solid var(--line);padding:24px;display:grid;gap:12px}
+.vung{font-size:11.5px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin:18px 0 8px;display:flex;gap:8px;align-items:baseline}
+.vung i{font-style:normal;font-weight:400;letter-spacing:0;text-transform:none;font-size:13px}
+.da{background:var(--card);border:1px solid var(--line);margin-bottom:6px}
+.da.keo{opacity:.4}
+.da.an .da-ten b{color:var(--muted);text-decoration:line-through}
+.da-dong{display:grid;grid-template-columns:auto auto 1fr auto;gap:10px;align-items:center;padding:8px 12px}
+.da-so{width:30px;text-align:center;font-weight:800;color:var(--red);font-variant-numeric:tabular-nums}
+.da-di{display:flex;gap:4px}
+.da-di button{width:34px;height:34px;border:1px solid var(--line);background:#fff;font-size:13px;line-height:1}
+.da-di button:disabled{opacity:.3}
+.da-ten{border:0;background:none;text-align:left;padding:6px 0;min-width:0;font-size:15.5px}
+.da-ten b{display:block;font-weight:700;overflow:hidden;text-overflow:ellipsis}
+.da-ten small{color:var(--muted);font-size:12.5px}
+.the{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding:1px 7px;margin-right:5px;background:var(--tile);color:var(--muted)}
+.the.do{background:#F6E3DC;color:var(--red)}.the.xanh{background:#E2EEE4;color:var(--ok)}
+.ghim{border:1px solid var(--line);background:#fff;min-height:34px;padding:0 10px;font-size:13px;font-weight:600;white-space:nowrap}
+.ghim.on{background:var(--ink);border-color:var(--ink);color:#fff}
+.da-mo{border-top:1px solid var(--line);padding:14px 12px;display:grid;gap:14px}
+.h2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.bat{display:flex;gap:18px;flex-wrap:wrap}
+.bat label{display:flex;gap:7px;align-items:center;margin:0;font-size:14.5px;letter-spacing:0;text-transform:none;color:var(--ink);font-weight:600}
+.bat input{width:18px;height:18px;accent-color:var(--red2)}
+.dm{display:grid;gap:6px}
+.dm-h{display:grid;grid-template-columns:1fr 84px 84px 38px;gap:6px;align-items:center}
+.dm-h.dau{font-size:11.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.dm-h button{width:38px;height:38px;border:1px solid var(--line);background:#fff}
+.dm-tong{display:flex;gap:12px;align-items:center;flex-wrap:wrap;font-size:14px}
+.thanh{flex:1;min-width:120px;height:8px;background:var(--tile);position:relative}
+.thanh i{position:absolute;left:0;top:0;bottom:0;background:var(--ok)}
+.day{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);padding:10px 16px calc(10px + env(safe-area-inset-bottom));z-index:20}
+.day div{max-width:948px;margin:0 auto;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.day span{flex:1;min-width:160px;font-size:14px;color:var(--muted)}
+.day span.co{color:var(--red);font-weight:600}
+table{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--line);font-size:14px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.cuon{overflow-x:auto}
+[hidden]{display:none!important}
+@media (max-width:560px){.h2{grid-template-columns:1fr}.dm-h{grid-template-columns:1fr 62px 62px 38px}.da-dong{grid-template-columns:auto 1fr auto;row-gap:2px}.da-di{grid-row:2;grid-column:1 / 3}.da-so{grid-row:1}}
+</style>
+</head>
+<body>
+<div class="khung">
+  <header><img src="logo.png" alt="S-Decoro"><b>Quản lý dự án<small id="tg-tai"></small></b><a href="duyet.html">Duyệt phiếu ›</a></header>
+  <form class="khoa" id="khoa" hidden><b>Nhập khóa duyệt</b><span class="ghi">Trang này dùng chung khóa với trang duyệt phiếu.</span><input type="password" id="k" autocomplete="off"><div class="loi" id="loi-k" role="alert"></div><button class="nut" type="submit">Mở</button></form>
+  <main id="chinh" hidden>
+    <div class="tab" id="tab"><button type="button" data-tab="da" class="on">Dự án, đầu mục</button><button type="button" data-tab="ls">Lịch sử phiếu</button></div>
+    <section id="t-da">
+      <p class="ghi">Bấm <b>Ưu tiên</b> để ghim dự án lên đầu trang chủ của web, dùng ▲ ▼ (hoặc kéo thả) để xếp thứ tự. Dự án không ghim tự xếp theo ngày cập nhật như trước. Bấm tên dự án để sửa tên hiển thị, ẩn/hiện, nhận phiếu và các đầu mục thi công.</p>
+      <div id="ds"></div>
+      <div class="vung">Thêm dự án mới</div>
+      <div class="da"><div class="da-mo" style="border-top:0">
+        <div class="h2"><div><label for="m-ten">Tên dự án</label><input type="text" id="m-ten" maxlength="120"></div>
+          <div class="h2"><div><label for="m-nhom">Nhóm</label><select id="m-nhom"><option value="VP">VPBH / Văn phòng</option><option value="NM">Nhà mẫu</option><option value="SH">Shophouse</option><option value="KH">Sảnh, hành lang</option></select></div>
+          <div><label for="m-gd">Giai đoạn</label><select id="m-gd"><option>Khảo sát</option><option>Concept</option><option>Thiết kế bản vẽ</option><option>Chào thầu</option><option>Hợp đồng, tạm ứng</option><option>Thi công</option><option>Nghiệm thu, bàn giao</option></select></div></div></div>
+        <div><button class="nut phu" type="button" id="m-them">Thêm vào danh sách</button> <span class="loi" id="m-loi" role="alert"></span></div>
+      </div></div>
+    </section>
+    <section id="t-ls" hidden><div class="cuon"><table><thead><tr><th>Ngày</th><th>Dự án</th><th>Trạng thái</th><th>Gửi lúc</th><th>Kết quả đăng</th></tr></thead><tbody id="ls"></tbody></table></div></section>
+  </main>
+</div>
+<div class="day" id="day" hidden><div><span id="tt-luu">Chưa có thay đổi.</span><button class="nut phu" type="button" id="nut-bo" disabled>Bỏ thay đổi</button><button class="nut" type="button" id="nut-luu" disabled>Lưu thay đổi</button></div></div>
+<script>
+(() => {
+'use strict';
+const URL_GS = 'https://script.google.com/macros/s/AKfycbxzzRNUabjxrChIUS0N0i4OdB7EfBn7bYSROrjZskiqdbMisPDBh_E7TQxM9SQr-ZiFhQ/exec';
+const $ = (s, r = document) => r.querySelector(s);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const luu = { lay: k => { try { return localStorage.getItem(k); } catch (e) { return null; } }, dat: (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (e) {} } };
+const NHOM = { VP: 'VPBH / Văn phòng', NM: 'Nhà mẫu', SH: 'Shophouse', KH: 'Sảnh, hành lang' };
+let KHOA = '', DA = [], GOC = '', MO = null, PHIEU = [];
+async function goi(body) {
+  const r = await fetch(URL_GS, { method: 'POST', body: JSON.stringify(Object.assign({ khoa: KHOA }, body)) });
+  if (!r.ok) throw new Error('Máy chủ báo lỗi ' + r.status);
+  const j = await r.json(); if (!j.ok) throw new Error(j.loi || 'Lỗi'); return j;
+}
+const so = (v, min, max) => { const n = Number(String(v).replace(',', '.')); return isFinite(n) ? Math.max(min, Math.min(max, n)) : min; };
+const pct = d => { const L = d.dau_muc.filter(x => x.ten.trim()), t = L.reduce((a, x) => a + x.hs, 0); return L.length && t > 0 ? Math.round(L.reduce((a, x) => a + x.hs * x.pct, 0) / t) : null; };
+const ghimDS = () => DA.filter(d => d.ghim), thuongDS = () => DA.filter(d => !d.ghim);
+// dữ liệu gửi lên máy chủ: dự án ghim theo thứ tự, rồi các dự án còn lại
+const xuat = () => ghimDS().concat(thuongDS()).map(d => ({ id: d.id, ten: d.ten, ten_hien: d.ten_hien.trim(), uu_tien: d.ghim ? ghimDS().indexOf(d) + 1 : null, an: d.an, con: d.con, nhom: d.nhom, giai_doan: d.giai_doan,
+  dau_muc: d.dau_muc.filter(x => x.ten.trim()).map(x => ({ ten: x.ten.trim(), hs: x.hs, pct: x.pct })) }));
+const doi = () => JSON.stringify(xuat()) !== GOC;
+function trangThai() {
+  const c = doi(); $('#nut-luu').disabled = $('#nut-bo').disabled = !c;
+  const t = $('#tt-luu'); t.className = c ? 'co' : ''; t.textContent = c ? 'Có thay đổi chưa lưu.' : 'Chưa có thay đổi.';
+}
+function nap(j) {
+  const ch = j.cau_hinh || {}, co = new Set(j.du_an.map(d => d.id));
+  const ds = j.du_an.map(d => ({ id: d.id, ten: d.ten, con: d.con })).concat(Object.keys(ch).filter(id => !co.has(id) && ch[id].ten).map(id => ({ id, ten: ch[id].ten, con: true, moi: true })));
+  DA = ds.map(d => { const q = ch[d.id] || {}; return { id: d.id, ten: d.ten, moi: !!d.moi, con: d.con, ten_hien: q.ten_hien || '', ghim: q.uu_tien != null, uu: q.uu_tien, an: !!q.an, nhom: q.nhom || '', giai_doan: q.giai_doan || '',
+    dau_muc: (q.dau_muc || []).map(x => ({ ten: x.ten, hs: x.hs, pct: x.pct })) }; });
+  const g = DA.filter(d => d.ghim).sort((a, b) => a.uu - b.uu), t = DA.filter(d => !d.ghim).sort((a, b) => a.ten.localeCompare(b.ten, 'vi', { numeric: true }));
+  DA = g.concat(t); GOC = JSON.stringify(xuat()); ve();
+}
+function dong(d, i, n) {
+  const p = pct(d), ten = d.ten_hien.trim() || d.ten;
+  return `<div class="da${d.an ? ' an' : ''}" data-id="${esc(d.id)}"${d.ghim ? ' draggable="true"' : ''}>
+    <div class="da-dong">
+      <span class="da-so">${d.ghim ? i + 1 : '·'}</span>
+      <span class="da-di">${d.ghim ? `<button type="button" data-len aria-label="Đưa ${esc(ten)} lên" ${i === 0 ? 'disabled' : ''}>▲</button><button type="button" data-xuong aria-label="Đưa ${esc(ten)} xuống" ${i === n - 1 ? 'disabled' : ''}>▼</button>` : ''}</span>
+      <button type="button" class="da-ten" data-mo aria-expanded="${MO === d.id}"><b>${esc(ten)}</b><small>${d.moi ? '<span class="the do">Mới, chờ máy tạo</span>' : ''}${d.an ? '<span class="the do">Ẩn trên web</span>' : ''}${d.con ? '' : '<span class="the">Không nhận phiếu</span>'}${p != null ? `<span class="the xanh">Thi công ${p}%</span>` : ''}${d.dau_muc.length ? d.dau_muc.length + ' đầu mục' : 'Chưa có đầu mục'}</small></button>
+      <button type="button" class="ghim${d.ghim ? ' on' : ''}" data-ghim aria-pressed="${d.ghim}">${d.ghim ? '★ Ưu tiên' : '☆ Ưu tiên'}</button>
+    </div>${MO === d.id ? mo(d) : ''}</div>`;
+}
+function mo(d) {
+  const p = pct(d);
+  return `<div class="da-mo">
+    <div class="h2"><div><label>Tên hiển thị trên web</label><input type="text" data-f="ten_hien" maxlength="120" value="${esc(d.ten_hien)}" placeholder="${esc(d.ten)}"></div>
+      <div><label>Hiển thị, nhận phiếu</label><div class="bat"><label><input type="checkbox" data-f="hien" ${d.an ? '' : 'checked'}>Hiện trên web</label><label><input type="checkbox" data-f="con" ${d.con ? 'checked' : ''}>Nhận phiếu công trường</label></div></div></div>
+    <div><label>Đầu mục thi công</label>
+      <div class="dm"><div class="dm-h dau"><span>Đầu mục</span><span>Hệ số</span><span>% xong</span><span></span></div>
+      ${d.dau_muc.map((x, k) => `<div class="dm-h" data-dm="${k}"><input type="text" data-f="dm-ten" maxlength="150" value="${esc(x.ten)}" aria-label="Tên đầu mục ${k + 1}"><input type="number" data-f="dm-hs" min="0" max="1000" step="any" value="${x.hs}" aria-label="Hệ số đầu mục ${k + 1}"><input type="number" data-f="dm-pct" min="0" max="100" step="1" value="${x.pct}" aria-label="Phần trăm xong đầu mục ${k + 1}"><button type="button" data-dm-xoa aria-label="Xóa đầu mục ${k + 1}">✕</button></div>`).join('')}
+      </div>
+      <p style="margin:10px 0 0"><button type="button" class="nut phu" data-dm-them>＋ Thêm đầu mục</button></p>
+    </div>
+    <div class="dm-tong"><b data-tong>${p == null ? 'Chưa tính được tỷ lệ' : 'Hoàn thành thi công: ' + p + '%'}</b><div class="thanh"><i data-thanh style="width:${p || 0}%"></i></div></div>
+    <p class="ghi" style="margin:0">Tỷ lệ chung = tổng (hệ số × % xong) chia tổng hệ số. Hệ số là mức nặng nhẹ của đầu mục so với các đầu mục khác, ví dụ 30, 50, 20.</p>
+  </div>`;
+}
+function ve() {
+  const g = ghimDS(), t = thuongDS();
+  $('#ds').innerHTML = `<div class="vung">Ưu tiên <i>${g.length ? 'hiện đầu trang chủ theo đúng thứ tự này' : 'chưa ghim dự án nào'}</i></div>${g.map((d, i) => dong(d, i, g.length)).join('')}
+    <div class="vung">Các dự án khác <i>${t.length} dự án, tự xếp theo ngày cập nhật</i></div>${t.map((d, i) => dong(d, i, t.length)).join('')}`;
+  trangThai();
+}
+const tim = el => DA.find(d => d.id === el.closest('.da').dataset.id);
+$('#ds').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return; const d = tim(b);
+  if ('mo' in b.dataset) { MO = MO === d.id ? null : d.id; ve(); return; }
+  if ('ghim' in b.dataset) { d.ghim = !d.ghim; DA = ghimDS().concat(thuongDS().sort((a, c) => a.ten.localeCompare(c.ten, 'vi', { numeric: true }))); ve(); return; }
+  if ('len' in b.dataset || 'xuong' in b.dataset) { const g = ghimDS(), i = g.indexOf(d), j = i + ('len' in b.dataset ? -1 : 1); if (j < 0 || j >= g.length) return; [g[i], g[j]] = [g[j], g[i]]; DA = g.concat(thuongDS()); ve(); const nut = $(`.da[data-id="${CSS.escape(d.id)}"] [data-${'len' in b.dataset ? 'len' : 'xuong'}]`); if (nut && !nut.disabled) nut.focus(); return; }
+  if ('dmThem' in b.dataset) { d.dau_muc.push({ ten: '', hs: 1, pct: 0 }); ve(); const o = [...document.querySelectorAll(`.da[data-id="${CSS.escape(d.id)}"] [data-f="dm-ten"]`)].pop(); if (o) o.focus(); return; }
+  if ('dmXoa' in b.dataset) { d.dau_muc.splice(+b.closest('[data-dm]').dataset.dm, 1); ve(); return; }
+});
+$('#ds').addEventListener('input', e => {
+  const f = e.target.dataset.f; if (!f) return; const d = tim(e.target), h = e.target.closest('[data-dm]'), x = h ? d.dau_muc[+h.dataset.dm] : null;
+  if (f === 'ten_hien') d.ten_hien = e.target.value;
+  else if (f === 'hien') d.an = !e.target.checked;
+  else if (f === 'con') d.con = e.target.checked;
+  else if (f === 'dm-ten') x.ten = e.target.value;
+  else if (f === 'dm-hs') x.hs = so(e.target.value, 0, 1000);
+  else if (f === 'dm-pct') x.pct = Math.round(so(e.target.value, 0, 100));
+  const o = e.target.closest('.da'), p = pct(d);
+  $('[data-tong]', o).textContent = p == null ? 'Chưa tính được tỷ lệ' : 'Hoàn thành thi công: ' + p + '%'; $('[data-thanh]', o).style.width = (p || 0) + '%';
+  trangThai();
+});
+$('#ds').addEventListener('change', e => { if (e.target.dataset.f === 'hien' || e.target.dataset.f === 'con') ve(); });
+// kéo thả trong vùng ưu tiên (máy tính); điện thoại dùng ▲ ▼
+let KEO = null;
+$('#ds').addEventListener('dragstart', e => { const o = e.target.closest('.da[draggable]'); if (!o || e.target.closest('input')) { e.preventDefault(); return; } KEO = o.dataset.id; o.classList.add('keo'); e.dataTransfer.effectAllowed = 'move'; });
+$('#ds').addEventListener('dragover', e => { if (KEO && e.target.closest('.da[draggable]')) e.preventDefault(); });
+$('#ds').addEventListener('drop', e => { const o = e.target.closest('.da[draggable]'); if (!KEO || !o) return; e.preventDefault(); const g = ghimDS(), a = g.findIndex(d => d.id === KEO), b = g.findIndex(d => d.id === o.dataset.id); if (a < 0 || b < 0 || a === b) return; g.splice(b, 0, g.splice(a, 1)[0]); DA = g.concat(thuongDS()); KEO = null; ve(); });
+$('#ds').addEventListener('dragend', () => { KEO = null; document.querySelectorAll('.da.keo').forEach(o => o.classList.remove('keo')); });
+
+const khongDau = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 32);
+$('#m-them').onclick = () => {
+  const ten = $('#m-ten').value.trim(), l = $('#m-loi'); l.textContent = '';
+  if (ten.length < 3) { l.textContent = 'Nhập tên dự án (ít nhất 3 ký tự).'; return; }
+  if (DA.some(d => d.ten.toLowerCase() === ten.toLowerCase())) { l.textContent = 'Đã có dự án trùng tên.'; return; }
+  let id = khongDau(ten) || 'du-an', n = 2; const goc = id; while (id.length < 2 || DA.some(d => d.id === id)) id = goc + '-' + n++;
+  DA.push({ id, ten, moi: true, con: true, ten_hien: '', ghim: false, an: false, nhom: $('#m-nhom').value, giai_doan: $('#m-gd').value, dau_muc: [] });
+  $('#m-ten').value = ''; MO = id; ve(); const o = $(`.da[data-id="${CSS.escape(id)}"]`); if (o) o.scrollIntoView({ block: 'center' });
+};
+$('#nut-bo').onclick = () => { if (confirm('Bỏ mọi thay đổi chưa lưu?')) tai().catch(e => alert(e.message)); };
+$('#nut-luu').onclick = async () => {
+  const t = $('#tt-luu'); $('#nut-luu').disabled = true; t.className = ''; t.textContent = 'Đang lưu…';
+  try { await goi({ hanh_dong: 'ql_luu', du_an: xuat() }); await tai(); $('#tt-luu').textContent = 'Đã lưu. Web tự cập nhật trong khoảng 5–10 phút.'; }
+  catch (e) { trangThai(); t.className = 'co'; t.textContent = 'Chưa lưu được: ' + e.message; }
+};
+addEventListener('beforeunload', e => { if (KHOA && doi()) { e.preventDefault(); e.returnValue = ''; } });
+
+const gioVN = s => { const d = new Date(s); return isNaN(d) ? '' : d.toLocaleString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh', hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit' }); };
+function veLS() { $('#ls').innerHTML = PHIEU.map(p => `<tr><td>${esc(String(p.ngay).split('-').reverse().join('/'))}</td><td>${esc(p.ten)}</td><td>${esc(p.trang_thai)}</td><td>${esc(gioVN(p.tg))}</td><td>${esc(p.ket_qua || p.ghi_chu || '')}</td></tr>`).join('') || '<tr><td colspan="5">Chưa có phiếu nào.</td></tr>'; }
+$('#tab').onclick = async e => {
+  const b = e.target.closest('button'); if (!b) return;
+  document.querySelectorAll('#tab button').forEach(x => x.classList.toggle('on', x === b));
+  $('#t-da').hidden = b.dataset.tab !== 'da'; $('#t-ls').hidden = b.dataset.tab !== 'ls'; $('#day').hidden = b.dataset.tab !== 'da';
+  if (b.dataset.tab === 'ls') { $('#ls').innerHTML = '<tr><td colspan="5">Đang tải…</td></tr>'; try { PHIEU = (await goi({ hanh_dong: 'duyet_ds' })).ds; veLS(); } catch (x) { $('#ls').innerHTML = `<tr><td colspan="5" class="loi">${esc(x.message)}</td></tr>`; } }
+};
+async function tai() {
+  nap(await goi({ hanh_dong: 'ql_doc' }));
+  $('#tg-tai').textContent = 'Tải lúc ' + new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' });
+  $('#khoa').hidden = true; $('#chinh').hidden = false; $('#day').hidden = !$('#t-ls').hidden;
+}
+async function moKhoa(k) {
+  KHOA = String(k || '').trim();
+  if (!KHOA) { $('#khoa').hidden = false; return; }
+  try { await tai(); luu.dat('sdk_khoa_duyet', KHOA); }
+  catch (e) { KHOA = ''; $('#khoa').hidden = false; $('#chinh').hidden = true; $('#day').hidden = true; $('#loi-k').textContent = e.message; }
+}
+$('#khoa').onsubmit = e => { e.preventDefault(); $('#loi-k').textContent = ''; moKhoa($('#k').value); };
+const k = new URLSearchParams(location.hash.slice(1)).get('k');
+if (k) history.replaceState(null, '', location.pathname);
+moKhoa(k || luu.lay('sdk_khoa_duyet'));
+})();
+</script>
+</body>
+</html>

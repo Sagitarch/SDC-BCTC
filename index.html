@@ -93,6 +93,12 @@ button{font-family:inherit;color:inherit}
 .tien{height:6px;background:var(--tile);margin-top:4px;position:relative;overflow:hidden}
 .tien i{position:absolute;left:0;top:0;bottom:0;background:var(--ok)}
 .tien-chu{font-size:12.5px;color:var(--muted)}
+.tien.dm{margin-top:8px}.tien.dm i{background:var(--red2,#D9502C)}
+.dmuc{display:grid}.dmuc-h{display:grid;grid-template-columns:minmax(0,1.3fr) 80px minmax(0,1fr);gap:14px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.dmuc-h.dau{font-size:11.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);padding-top:0}
+.dmuc-h.tong{border-bottom:0;font-weight:700}.dmuc-h b{font-weight:600}.dmuc-h.tong b{font-weight:800}
+.dmuc-t{display:flex;gap:10px;align-items:center}.dmuc-t i{flex:1;height:8px;background:var(--tile);position:relative;overflow:hidden}.dmuc-t u{position:absolute;left:0;top:0;bottom:0;background:var(--ok)}.dmuc-t em{font-style:normal;font-variant-numeric:tabular-nums;min-width:40px;text-align:right}
+@media (max-width:700px){.dmuc-h{grid-template-columns:minmax(0,1fr) 54px 110px;gap:8px}}
 .the-chan{display:grid;grid-template-columns:auto auto 1fr auto;justify-content:space-between;column-gap:14px;gap:8px;margin-top:auto;padding-top:10px;border-top:1px dashed var(--line)}
 .the-chan small{display:block;font:600 10.5px var(--n);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
 .the-chan b{font:700 15px var(--n)}
@@ -604,6 +610,8 @@ DA.forEach(d => {
   d.gd = d.p ? d.p.gd : d.rieng.giai_doan;
   d.td = d.p ? d.p.td : d.rieng.mo_ta;
   d.k = gdKey(d.gd);
+  // tỷ lệ thi công theo đầu mục: tổng (hệ số × % xong) / tổng hệ số
+  { const dm = d.dau_muc || [], th = dm.reduce((a, x) => a + x.hs, 0); d.pdm = dm.length && th > 0 ? Math.round(dm.reduce((a, x) => a + x.hs * x.pct, 0) / th) : null; d.hs_tong = th; }
   d.anh = d.tong_quan.map(a => ({ ...a, tag: d.ten_ngan })).concat(...d.bo_anh.map(b => b.anh.map(a => ({ ...a, tag: d.ten_ngan, nhom: b.tieu_de }))));
   d.mo = d.p ? d.iss.filter(x => x.st === 'open').length : d.rieng.vuong_mac.filter(v => !/xong|đã xử lý|đóng/i.test(v.trang_thai || '')).length;
   d.lech = d.p ? diff(d.p.htF, d.p.htP) : null;
@@ -643,8 +651,9 @@ DA.forEach(d => {
   if (d.p && d.lech > 0) d.p.kv = d.p.kv.map(([k, x]) => [k, k === 'Nhận định tiến độ' ? String(x).replace(/^Trễ \d+ ngày/, `Trễ ${d.lech} ngày`) : x]);
 });
 const lvSo = d => d.p ? { K: 0, G: 1, B: 2 }[d.p.lv] : 3;
-// mới cập nhật lên đầu; cùng ngày thì đang thi công trước
-DA.sort((a, b) => String(b.cap_nhat).localeCompare(String(a.cap_nhat)) || UU.indexOf(a.k) - UU.indexOf(b.k) || lvSo(a) - lvSo(b) || ((a.p && a.p.htF) || 9e15) - ((b.p && b.p.htF) || 9e15));
+// dự án được ghim ưu tiên đứng đầu theo thứ tự đã xếp; còn lại mới cập nhật lên đầu, cùng ngày thì đang thi công trước
+const uuT = d => d.uu_tien == null ? 1e9 : d.uu_tien;
+DA.sort((a, b) => uuT(a) - uuT(b) || String(b.cap_nhat).localeCompare(String(a.cap_nhat)) || UU.indexOf(a.k) - UU.indexOf(b.k) || lvSo(a) - lvSo(b) || ((a.p && a.p.htF) || 9e15) - ((b.p && b.p.htF) || 9e15));
 DA.forEach((d, i) => { d.so = i + 1; });
 const ngayCN = d => String(d.cap_nhat).split('-').reverse().join('/');
 const lechTxt = n => n ? `<em class="${n > 0 ? 'tre' : 'som'}">${n > 0 ? '+' : '−'}${Math.abs(n)}</em>` : '';
@@ -697,11 +706,12 @@ function dsDA(L) {
   // dạng danh sách giống file tổng hợp; nhóm theo ngày cập nhật, mới nhất lên đầu
   let h = '', nhom = null;
   L.forEach((d, i) => {
-    if (d.cap_nhat !== nhom) { nhom = d.cap_nhat; h += `<div class="dsl-nhom">Cập nhật ${ngayCN(d)} <i>${L.filter(x => x.cap_nhat === nhom).length}</i></div>`; }
+    const kn = d.uu_tien != null ? 'uu' : d.cap_nhat;
+    if (kn !== nhom) { nhom = kn; h += `<div class="dsl-nhom">${kn === 'uu' ? 'Ưu tiên' : 'Cập nhật ' + ngayCN(d)} <i>${L.filter(x => (x.uu_tien != null ? 'uu' : x.cap_nhat) === nhom).length}</i></div>`; }
     const p = d.p;
     h += `<a class="dong" href="#/du-an/${d.id}" style="animation-delay:${Math.min(i, 15) * 25}ms">
       <span class="dong-so">${d.so}</span>
-      <span class="dong-ten"><b>${esc(d.ten)}</b><small><span class="gd gd-${d.k}">${esc(d.gd)}</span>${esc(d.td)}${d.mo ? ` · <span class="vm">${d.mo} vướng mắc</span>` : ''}${d.cham ? ` · <span class="vm">chậm ${esc(d.cham.so.replace('Chưa rõ', 'chưa rõ số ngày'))} (${esc(d.cham.khau)})</span>` : ''}${d.anh.length ? ` · ${d.anh.length} ảnh` : ''}</small></span>
+      <span class="dong-ten"><b>${esc(d.ten)}</b><small><span class="gd gd-${d.k}">${esc(d.gd)}</span>${esc(d.td)}${d.mo ? ` · <span class="vm">${d.mo} vướng mắc</span>` : ''}${d.cham ? ` · <span class="vm">chậm ${esc(d.cham.so.replace('Chưa rõ', 'chưa rõ số ngày'))} (${esc(d.cham.khau)})</span>` : ''}${d.pdm != null ? ` · thi công ${d.pdm}%` : ''}${d.anh.length ? ` · ${d.anh.length} ảnh` : ''}</small></span>
       <span class="dong-c kh"><small>Bàn giao kế hoạch</small><b>${p && p.htP != null ? fd(p.htP) : '—'}</b></span>
       <span class="dong-c db"><small>Bàn giao dự báo</small><b>${p && p.htF != null ? fd(p.htF) : '—'}</b>${lechTxt(d.lech)}</span>
       <span class="dong-mui">▶</span></a>`;
@@ -717,7 +727,8 @@ function theDA(d, i) {
       <h3>${esc(d.ten)}</h3>
       <div class="the-cn">Cập nhật ${ngayCN(d)}</div>
       <div class="the-gd"><span class="gd gd-${d.k}">${esc(d.gd)}</span><span>${esc(d.td)}</span></div>
-      ${p ? `<div class="tien"><i style="width:${(d.xong / 23 * 100).toFixed(0)}%"></i></div><div class="tien-chu">Bước ${d.buoc}/23 · ${esc(ST[d.buoc][0])}</div>` : d.rieng.tien_do != null ? `<div class="tien"><i style="width:${d.rieng.tien_do}%"></i></div>` : ''}
+      ${p ? `<div class="tien"><i style="width:${(d.xong / 23 * 100).toFixed(0)}%"></i></div><div class="tien-chu">Bước ${d.buoc}/23 · ${esc(ST[d.buoc][0])}</div>` : d.rieng.tien_do != null && d.pdm == null ? `<div class="tien"><i style="width:${d.rieng.tien_do}%"></i></div>` : ''}
+      ${d.pdm != null ? `<div class="tien dm"><i style="width:${d.pdm}%"></i></div><div class="tien-chu">Thi công ${d.pdm}% · ${d.dau_muc.length} đầu mục</div>` : ''}
       <div class="the-chan">${p ? `<div><small>Bàn giao KH</small><b>${esc(p.htP == null ? '—' : fd(p.htP))}</b></div><div><small>Bàn giao dự báo</small><b>${esc(p.htF == null ? '—' : fd(p.htF))}</b></div>`
         : `<div><small>Giai đoạn</small><b>${esc(d.gd)}</b></div><div><small>Ảnh hiện trường</small><b>${d.anh.length}</b></div>`}
         <div class="ch${d.cham ? '' : ' k'}"><small>Chậm KH</small><b>${d.cham ? esc(d.cham.so) : '—'}</b>${d.cham ? `<i>${esc(d.cham.khau)}</i>` : ''}</div>
@@ -784,6 +795,7 @@ function veDuAn(d) {
   const cacMuc = [
     htHtml ? muc(so(), 'Hiện trường ' + ht.ngay.split('-').reverse().join('/'), esc(ht.tinh_hinh), htHtml, false, true) : '',
     muc(so(), 'Thông tin dự án', p ? esc(p.hd) : esc(d.gd), kvHtml),
+    d.pdm != null ? muc(so(), 'Đầu mục thi công', `Hoàn thành ${d.pdm}% · ${d.dau_muc.length} đầu mục`, `<div class="dmuc"><div class="dmuc-h dau"><span>Đầu mục</span><span>Tỷ trọng</span><span>Đã xong</span></div>${d.dau_muc.map(x => `<div class="dmuc-h"><b>${esc(x.ten)}</b><span>${(x.hs / d.hs_tong * 100).toFixed(0)}%</span><span class="dmuc-t"><i><u style="width:${x.pct}%"></u></i><em>${x.pct}%</em></span></div>`).join('')}<div class="dmuc-h tong"><b>Toàn công trình</b><span>100%</span><span class="dmuc-t"><i><u style="width:${d.pdm}%"></u></i><em>${d.pdm}%</em></span></div></div>`) : '',
     muc(so(), 'Hình ảnh thiết kế 3D', tk.anh.length || tk.link.length ? [tk.anh.length ? tk.anh.length + ' ảnh' : '', tk.link.length ? tk.link.length + ' link' : ''].filter(Boolean).join(' · ') : 'Chưa cập nhật', tkHtml),
     p ? muc(so(), 'Mốc tiến độ', 'Bước ' + d.buoc + '/23 · ' + esc(ST[d.buoc][0]), `<div class="mc-chon"><button type="button" data-mc="ds" class="${laDT ? 'on' : ''}">Danh sách</button><button type="button" data-mc="bd" class="${laDT ? '' : 'on'}">Biểu đồ</button></div>
         <div class="mc-ds"${laDT ? '' : ' hidden'}>${mocDs(p)}</div><div class="mc-bd"${laDT ? ' hidden' : ''}>${gantt(p)}</div>`) : '',

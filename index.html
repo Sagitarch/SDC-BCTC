@@ -300,6 +300,7 @@ table.b td{padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:t
 .tk-link a:hover{background:var(--ink);color:#fff}
 .tk-cho{display:flex;gap:12px;align-items:center;padding:6px 2px;color:var(--muted)}
 .tk-cho b{display:grid;place-items:center;width:44px;height:44px;flex:none;border:1px dashed #C9C0B2;font:700 13px var(--n);color:var(--muted)}
+.ht p{white-space:pre-line}.ht-nl{margin-top:6px;color:var(--ink2)}
 .the-cn{font-size:12.5px;color:var(--muted);margin:-2px 0 6px}
 .nx-chung{background:var(--card);border:1px solid var(--line);padding:16px;margin-bottom:40px}
 .chi-form .nx-ds{display:none}
@@ -773,7 +774,7 @@ function veDuAn(d) {
       <div class="vt">${x.t}</div>${vk([['Nguyên nhân', x.c], ['Ảnh hưởng', x.i], ['Đề xuất giải quyết', x.s], ['Đơn vị xử lý (đề xuất)', x.o], ['Hạn xử lý', x.h]])}</div>`).join('')
     : d.rieng.vuong_mac.map((x, k) => `<div class="vmc"><div class="vh"><span>VM-${so2(k + 1)}</span><span class="tag q">${esc(x.trang_thai || 'Đang mở')}</span><span class="src">${esc(x.nhom)}</span></div>
       <div class="vt">${esc(x.noi_dung)}</div>${vk([['Đề xuất giải quyết', x.de_xuat], ['Đơn vị xử lý (đề xuất)', x.phu_trach || W], ['Hạn xử lý', x.han || W]])}</div>`).join('');
-  const htHtml = ht && ht.ngay ? `<div class="ht"><div><span class="caps">Tình hình</span><p>${esc(ht.tinh_hinh) || '—'}</p></div><div><span class="caps">Vướng mắc</span><p>${esc(ht.vuong_mac) || 'Không có'}</p></div><div><span class="caps">Đề xuất</span><p>${esc(ht.de_xuat) || '—'}</p></div></div>` : '';
+  const htHtml = ht && ht.ngay ? `<div class="ht"><div><span class="caps">Tình hình</span><p>${esc(ht.tinh_hinh) || '—'}</p>${ht.nhan_su ? `<p class="ht-nl"><b>Nhân lực:</b> ${esc(ht.nhan_su)}</p>` : ''}</div><div><span class="caps">Vướng mắc</span><p>${esc(ht.vuong_mac) || 'Không có'}</p></div><div><span class="caps">Đề xuất</span><p>${esc(ht.de_xuat) || '—'}</p></div></div>` : '';
   const laDT = matchMedia('(max-width:700px)').matches;
   const tk = d.tk3d || { anh: [], link: [] };
   const tkHtml = (tk.anh.length ? `<div class="tk-luoi">${tk.anh.map((a, i) => `<button type="button" class="tk-anh" data-tk="${i}" data-a="${a.f}" aria-label="Xem ảnh 3D ${i + 1}">${a.cap ? `<span>${esc(a.cap)}</span>` : ''}</button>`).join('')}</div>` : '')

@@ -297,6 +297,36 @@ table.b td{padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:t
 .nx-form button:disabled{opacity:.5}
 .nx-tt{font-size:14px;min-height:18px}
 .nx-tt.ok{color:var(--ok)}.nx-tt.loi{color:var(--red)}
+/* ---------- ảnh 360 độ ---------- */
+.k3{margin-bottom:12px}
+.k3-khung{position:relative;aspect-ratio:16/9;max-height:76vh;width:100%;background:#0E0D0B;overflow:hidden}
+.k3 canvas{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.k3 canvas:active{cursor:grabbing}
+.k3 canvas:focus-visible{outline:3px solid var(--red2);outline-offset:-3px}
+.k3.tha .k3-khung{outline:3px dashed var(--red2);outline-offset:-3px}
+.k3-tb{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:max-content;max-width:84%;padding:10px 16px;background:rgba(20,18,16,.8);color:#fff;font:600 14px var(--n);text-align:center;pointer-events:none}
+.k3-tb[hidden]{display:none}
+.k3-ten{position:absolute;left:12px;top:12px;max-width:calc(100% - 24px);padding:5px 10px;background:rgba(20,18,16,.6);color:#fff;font:600 13px var(--n);pointer-events:none}
+.k3-ten:empty{display:none}
+.k3-nut{position:absolute;right:12px;bottom:12px;display:flex;gap:6px}
+.k3-nut button{width:44px;height:44px;border:1px solid rgba(255,255,255,.35);background:rgba(20,18,16,.6);color:#fff;font-size:19px;line-height:1;cursor:pointer}
+.k3-nut button[aria-pressed=true]{background:var(--red2);border-color:var(--red2)}
+.k3-duoi{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
+.k3-ds{display:flex;flex-wrap:wrap;gap:8px}.k3-ds:empty{display:none}
+.k3-ds button,.k3-thu{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border:1px solid var(--line);background:#fff;font:600 13.5px var(--n);cursor:pointer}
+.k3-ds button.on{background:var(--ink);border-color:var(--ink);color:#fff}
+.k3-thu{border-color:var(--ink)}.k3-thu:focus-within{outline:3px solid var(--red2)}
+.k3-thu input{position:absolute;width:1px;height:1px;opacity:0}
+.k3-duoi small{color:var(--muted);font-size:13px}
+.k3.toan{position:fixed;inset:0;z-index:210;margin:0;background:#0E0D0B}
+.k3.toan .k3-khung{aspect-ratio:auto;max-height:none;height:100%}
+.k3.toan canvas{touch-action:none}
+.k3.toan .k3-duoi{position:absolute;left:calc(12px + var(--sl));right:240px;bottom:calc(12px + env(safe-area-inset-bottom));margin:0}
+.k3.toan .k3-thu,.k3.toan small{display:none}
+.k3.toan .k3-nut{right:calc(12px + var(--sr));bottom:calc(12px + env(safe-area-inset-bottom))}
+.k3.toan .k3-ten{top:calc(12px + env(safe-area-inset-top));left:calc(12px + var(--sl))}
+@media (max-width:700px){.k3-khung{aspect-ratio:4/5}.k3.toan .k3-duoi{right:12px;bottom:calc(68px + env(safe-area-inset-bottom))}}
+
 .tk-luoi{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px}
 .tk-anh{position:relative;aspect-ratio:4/3;border:0;padding:0;background:var(--tile) center/cover;cursor:zoom-in;overflow:hidden}
 .tk-anh span{position:absolute;left:0;right:0;bottom:0;padding:6px 8px;background:linear-gradient(transparent,rgba(20,18,16,.75));color:#fff;font:600 11.5px var(--n);letter-spacing:.06em;text-align:left}
@@ -788,15 +818,16 @@ function veDuAn(d) {
   const htHtml = ht && ht.ngay ? `<div class="ht"><div><span class="caps">Tình hình</span><p>${esc(ht.tinh_hinh) || '—'}</p>${ht.nhan_su ? `<p class="ht-nl"><b>Nhân lực:</b> ${esc(ht.nhan_su)}</p>` : ''}</div><div><span class="caps">Vướng mắc</span><p>${esc(ht.vuong_mac) || 'Không có'}</p></div><div><span class="caps">Đề xuất</span><p>${esc(ht.de_xuat) || '—'}</p></div></div>` : '';
   const laDT = matchMedia('(max-width:700px)').matches;
   const tk = d.tk3d || { anh: [], link: [] };
-  const tkHtml = (tk.anh.length ? `<div class="tk-luoi">${tk.anh.map((a, i) => `<button type="button" class="tk-anh" data-tk="${i}" data-a="${a.f}" aria-label="Xem ảnh 3D ${i + 1}">${a.cap ? `<span>${esc(a.cap)}</span>` : ''}</button>`).join('')}</div>` : '')
+  const a360 = tk.anh360 || [];
+  const tkHtml = (a360.length || d.k === 'cc' ? khung360() : '') + (tk.anh.length ? `<div class="tk-luoi">${tk.anh.map((a, i) => `<button type="button" class="tk-anh" data-tk="${i}" data-a="${a.f}" aria-label="Xem ảnh 3D ${i + 1}">${a.cap ? `<span>${esc(a.cap)}</span>` : ''}</button>`).join('')}</div>` : '')
     + (tk.link.length ? `<div class="tk-link">${tk.link.map(l => `<a href="${esc(l.url)}" target="_blank" rel="noopener noreferrer">${esc(l.ten)} ↗</a>`).join('')}</div>` : '')
-    || '<div class="tk-cho"><b>3D</b><span>Chưa cập nhật hình ảnh thiết kế 3D. Ảnh hoặc link Google Drive sẽ được bổ sung sau.</span></div>';
+    + (a360.length || tk.anh.length || tk.link.length ? '' : '<div class="tk-cho"><b>3D</b><span>Chưa cập nhật hình ảnh thiết kế 3D. Ảnh hoặc link Google Drive sẽ được bổ sung sau.</span></div>');
   let k = 0; const so = () => so2(++k);
   const cacMuc = [
     htHtml ? muc(so(), 'Hiện trường ' + ht.ngay.split('-').reverse().join('/'), esc(ht.tinh_hinh), htHtml, false, true) : '',
     muc(so(), 'Thông tin dự án', p ? esc(p.hd) : esc(d.gd), kvHtml),
     d.pdm != null ? muc(so(), 'Đầu mục thi công', `Hoàn thành ${d.pdm}% · ${d.dau_muc.length} đầu mục`, `<div class="dmuc"><div class="dmuc-h dau"><span>Đầu mục</span><span>Tỷ trọng</span><span>Đã xong</span></div>${d.dau_muc.map(x => `<div class="dmuc-h"><b>${esc(x.ten)}</b><span>${(x.hs / d.hs_tong * 100).toFixed(0)}%</span><span class="dmuc-t"><i><u style="width:${x.pct}%"></u></i><em>${x.pct}%</em></span></div>`).join('')}<div class="dmuc-h tong"><b>Toàn công trình</b><span>100%</span><span class="dmuc-t"><i><u style="width:${d.pdm}%"></u></i><em>${d.pdm}%</em></span></div></div>`) : '',
-    muc(so(), 'Hình ảnh thiết kế 3D', tk.anh.length || tk.link.length ? [tk.anh.length ? tk.anh.length + ' ảnh' : '', tk.link.length ? tk.link.length + ' link' : ''].filter(Boolean).join(' · ') : 'Chưa cập nhật', tkHtml),
+    muc(so(), 'Hình ảnh thiết kế 3D', a360.length || tk.anh.length || tk.link.length ? [a360.length ? a360.length + ' ảnh 360°' : '', tk.anh.length ? tk.anh.length + ' ảnh' : '', tk.link.length ? tk.link.length + ' link' : ''].filter(Boolean).join(' · ') : 'Chưa cập nhật', tkHtml, false, a360.length > 0),
     p ? muc(so(), 'Mốc tiến độ', 'Bước ' + d.buoc + '/23 · ' + esc(ST[d.buoc][0]), `<div class="mc-chon"><button type="button" data-mc="ds" class="${laDT ? 'on' : ''}">Danh sách</button><button type="button" data-mc="bd" class="${laDT ? '' : 'on'}">Biểu đồ</button></div>
         <div class="mc-ds"${laDT ? '' : ' hidden'}>${mocDs(p)}</div><div class="mc-bd"${laDT ? ' hidden' : ''}>${gantt(p)}</div>`) : '',
     p ? muc(so(), 'Gói thầu', f.goi ? f.goi.length + ' mục' : 'Chưa có thông tin', bang(HG, f.goi)) : '',
@@ -821,6 +852,8 @@ function veDuAn(d) {
       <div style="height:30px"></div>
     </div>`;
   $('#top-phai').innerHTML = `<button type="button" class="ve" data-nha>← Trang chủ</button>`;
+  const o360 = $('[data-k360]', v);
+  if (o360) { const mm = o360.closest('details'), mo360 = () => { if (mm.open && !K360 && o360.isConnected) K360 = xem360(o360, a360.slice(), d.ten_ngan); }; mm.addEventListener('toggle', mo360); mo360(); }
   if (d.anh.length) coverflow($('[data-cf]', v), d.anh);
   hieuUng('phai'); theoDoiAnh(v); veNX();
 }
@@ -837,6 +870,7 @@ document.addEventListener('click', e => {
 function hieuUng(huong) { const v = $('#view'); v.classList.remove('vao-phai', 'vao-trai'); if (!huong) return; void v.offsetWidth; v.classList.add(huong === 'phai' ? 'vao-phai' : 'vao-trai'); }
 let dangO = null;
 function dinhTuyen() {
+  dong360();
   const m = location.hash.match(/^#\/du-an\/([\w-]+)/), d = m && DA.find(x => x.id === m[1]);
   if (d) { if (dangO === 'nha') cuonNha = scrollY; dangO = d.id; dongLB(); veDuAn(d); scrollTo(0, 0); }
   else { const tu = dangO && dangO !== 'nha'; dangO = 'nha'; dongLB(); veNha(tu ? 'trai' : null); scrollTo(0, tu ? cuonNha : 0); }
@@ -953,6 +987,130 @@ let tichLB = 0, choLB = 0;
 khung.addEventListener('wheel', e => { e.preventDefault(); if (performance.now() < choLB) return; tichLB += Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY; if (Math.abs(tichLB) > 40) { datLB(LB.i + Math.sign(tichLB)); tichLB = 0; choLB = performance.now() + 320; } }, { passive: false });
 document.addEventListener('keydown', e => { if ($('#lb').hidden) return; if (e.key === 'Escape') dongLB(); if (e.key === 'ArrowLeft') datLB(LB.i - 1); if (e.key === 'ArrowRight') datLB(LB.i + 1); });
 addEventListener('resize', () => { if (!$('#lb').hidden) datLB(LB.i); });
+
+// ---------- xem ảnh 360 độ (WebGL, không dùng thư viện ngoài) ----------
+// Ảnh toàn cảnh được phủ kín mặt cầu: chiều ngang = 360°, chiều dọc = 180°.
+let K360 = null;
+const dong360 = () => { if (K360) { K360.huy(); K360 = null; } };
+function xem360(el, ds, tag) {
+  const cv = $('canvas', el), tb = $('.k3-tb', el), gl = cv.getContext('webgl', { antialias: false, alpha: false });
+  const bao = s => { tb.hidden = !s; tb.textContent = s || ''; };
+  if (!gl) { bao('Trình duyệt này không hỗ trợ xem 360 độ.'); return { huy() {} }; }
+  const RONG = Math.min(gl.getParameter(gl.MAX_TEXTURE_SIZE), 8192), GIAM = matchMedia('(prefers-reduced-motion:reduce)').matches;
+  const G = { lon: 0, lat: 0, fov: 80, vx: 0, vy: 0 }, ngon = new Map();
+  let i = 0, luot = 0, quay = !GIAM, muc = '', tex = null, u, chet = false, truoc = 0, can = true, chum = 0, hop = '';
+  const dungGL = () => {
+    const sh = (t, s) => { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); return o; }, p = gl.createProgram();
+    gl.attachShader(p, sh(gl.VERTEX_SHADER, 'attribute vec2 a;varying vec2 q;void main(){q=a;gl_Position=vec4(a,0.,1.);}'));
+    gl.attachShader(p, sh(gl.FRAGMENT_SHADER, `precision highp float;varying vec2 q;uniform sampler2D t;uniform vec2 k;uniform vec2 g;
+      void main(){vec3 d=normalize(vec3(q*k,-1.));float c=cos(g.y),s=sin(g.y);d=vec3(d.x,d.y*c-d.z*s,d.y*s+d.z*c);
+      float x=atan(d.x,-d.z)+g.x,y=asin(clamp(d.y,-1.,1.));gl_FragColor=texture2D(t,vec2(fract(x/6.28318530718+.5),.5-y/3.14159265359));}`));
+    gl.linkProgram(p); gl.useProgram(p);
+    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+    const a = gl.getAttribLocation(p, 'a'); gl.enableVertexAttribArray(a); gl.vertexAttribPointer(a, 2, gl.FLOAT, false, 0, 0);
+    u = { k: gl.getUniformLocation(p, 'k'), g: gl.getUniformLocation(p, 'g') };
+  };
+  dungGL();
+  // góc nhìn ngang tối đa theo khổ màn hình, để màn hình dọc không bị méo
+  const kep = () => { G.fov = Math.max(30, Math.min(100, G.fov)); G.lat = Math.max(-85, Math.min(85, G.lat)); G.lon = ((G.lon % 360) + 540) % 360 - 180; };
+  const tanDoc = () => { const r = cv.clientWidth / Math.max(1, cv.clientHeight), t = Math.tan(G.fov * Math.PI / 360); return r >= 1 ? t / r : t; };
+  const ve = () => {
+    const h = Math.min(devicePixelRatio || 1, 2), w = Math.round(cv.clientWidth * h), c = Math.round(cv.clientHeight * h);
+    if (!w || !c) return;
+    if (cv.width !== w || cv.height !== c) { cv.width = w; cv.height = c; }
+    gl.viewport(0, 0, w, c);
+    const t = tanDoc();
+    gl.uniform2f(u.k, t * w / c, t); gl.uniform2f(u.g, G.lon * Math.PI / 180, G.lat * Math.PI / 180);
+    if (tex) gl.drawArrays(gl.TRIANGLES, 0, 3); else { gl.clearColor(.055, .05, .043, 1); gl.clear(gl.COLOR_BUFFER_BIT); }
+  };
+  const vong = t => {
+    if (chet) return; requestAnimationFrame(vong);
+    const dt = Math.min(50, t - truoc); truoc = t;
+    const kt = cv.clientWidth + 'x' + cv.clientHeight; if (kt !== hop) { hop = kt; can = true; }
+    if (!ngon.size) {
+      if (Math.abs(G.vx) + Math.abs(G.vy) > .002) { G.lon += G.vx * dt; G.lat += G.vy * dt; const f = Math.pow(.994, dt); G.vx *= f; G.vy *= f; can = true; }
+      else if (quay && tex && hien) { G.lon += dt * .004; can = true; }
+    }
+    if (can && !gl.isContextLost()) { can = false; kep(); ve(); }
+  };
+  let hien = true; const io = new IntersectionObserver(e => { hien = e[e.length - 1].isIntersecting; }); io.observe(cv);
+  // nạp ảnh: bản 4096 trước; mở toàn màn hình trên máy đủ mạnh thì thay bằng bản nét
+  const taiAnh = url => new Promise((ok, loi) => { const im = new Image(); im.onload = () => ok(im); im.onerror = () => loi(new Error('Không đọc được ảnh này.')); im.src = url; });
+  const dua = im => {
+    let nguon = im; const w = im.naturalWidth, h = im.naturalHeight, r = Math.min(1, RONG / w, RONG / h);
+    if (r < 1) { nguon = document.createElement('canvas'); nguon.width = Math.floor(w * r); nguon.height = Math.floor(h * r); nguon.getContext('2d').drawImage(im, 0, 0, nguon.width, nguon.height); }
+    const m = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, m);
+    [[gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR]].forEach(([a, b]) => gl.texParameteri(gl.TEXTURE_2D, a, b));
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, nguon);
+    if (tex) gl.deleteTexture(tex); tex = m; can = true;
+  };
+  const nut = () => { $$('[data-k3]', el).forEach(b => { b.classList.toggle('on', +b.dataset.k3 === i); b.setAttribute('aria-pressed', +b.dataset.k3 === i); }); $('[data-k3-quay]', el).setAttribute('aria-pressed', quay); $('.k3-ten', el).textContent = ds[i] ? ds[i].cap || tag : tag; };
+  const nap360 = async v => {
+    const a = ds[i], l = ++luot; if (!a) return;
+    if (v !== 'p') bao('Đang tải ảnh 360…');
+    try { const im = await taiAnh(a.url || await srcAnh(a.f, v)); if (chet || l !== luot) return; dua(im); muc = a.url ? 'p' : v; bao(''); if (muc !== 'p') net(); }
+    catch (e) { if (l === luot && v !== 'p') bao(a.url ? e.message : 'Chưa tải được ảnh 360. Kiểm tra mạng rồi mở lại.'); }
+  };
+  const net = () => { if (muc === 'm' && el.classList.contains('toan') && RONG >= 8192 && cv.clientWidth * (devicePixelRatio || 1) > 1000) nap360('p'); };
+  const chon = k => { i = k; muc = ''; Object.assign(G, { lon: ds[i].huong || 0, lat: 0, fov: 80, vx: 0, vy: 0 }); nut(); nap360('m'); };
+  const toan = b => {
+    if (el.classList.contains('toan') === b) return;
+    el.classList.toggle('toan', b); document.body.style.overflow = b ? 'hidden' : ''; $('[data-k3-toan]', el).setAttribute('aria-label', b ? 'Thu nhỏ' : 'Toàn màn hình'); $('[data-k3-toan]', el).textContent = b ? '✕' : '⛶';
+    if (b) { if (el.requestFullscreen) el.requestFullscreen().catch(() => {}); net(); } else if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+    can = true;
+  };
+  const phong = d => { G.fov += d; can = true; };
+  const dungQuay = () => { if (quay) { quay = false; nut(); } };
+  // kéo để nhìn quanh, hai ngón hoặc lăn chuột để phóng
+  const kc = () => { const [a, b] = [...ngon.values()]; return Math.hypot(a.x - b.x, a.y - b.y); };
+  cv.addEventListener('pointerdown', e => { if (e.button) return; dungQuay(); G.vx = G.vy = 0; ngon.set(e.pointerId, { x: e.clientX, y: e.clientY, t: e.timeStamp }); try { cv.setPointerCapture(e.pointerId); } catch (x) {} if (ngon.size === 2) chum = kc(); });
+  cv.addEventListener('pointermove', e => {
+    const p = ngon.get(e.pointerId); if (!p) return;
+    const dx = e.clientX - p.x, dy = e.clientY - p.y, dt = Math.max(1, e.timeStamp - p.t); Object.assign(p, { x: e.clientX, y: e.clientY, t: e.timeStamp });
+    if (ngon.size === 2) { const c = kc(); if (c && chum) G.fov *= chum / c; chum = c; can = true; return; }
+    const d = Math.atan(tanDoc()) * 360 / Math.PI / cv.clientHeight;
+    G.lon -= dx * d; G.lat += dy * d; G.vx = -dx * d / dt; G.vy = dy * d / dt; can = true;
+  });
+  const tha = e => { const p = ngon.get(e.pointerId); if (!p) return; ngon.delete(e.pointerId); if (GIAM || ngon.size || e.type === 'pointercancel' || e.timeStamp - p.t > 60) G.vx = G.vy = 0; };
+  cv.addEventListener('pointerup', tha); cv.addEventListener('pointercancel', tha);
+  // trong trang: lăn chuột vẫn cuộn trang, giữ Ctrl mới phóng; toàn màn hình: lăn là phóng
+  cv.addEventListener('wheel', e => { if (!el.classList.contains('toan') && !e.ctrlKey) return; e.preventDefault(); phong(Math.sign(e.deltaY) * 4); }, { passive: false });
+  el.addEventListener('keydown', e => {
+    const h = { ArrowLeft: [-6, 0], ArrowRight: [6, 0], ArrowUp: [0, 5], ArrowDown: [0, -5] }[e.key];
+    if (h && e.target === cv) { e.preventDefault(); dungQuay(); G.lon += h[0]; G.lat += h[1]; can = true; }
+    else if ((e.key === '+' || e.key === '=') && e.target === cv) phong(-6); else if (e.key === '-' && e.target === cv) phong(6);
+    else if (e.key === 'Escape') toan(false);
+  });
+  const bam = e => {
+    const b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.k3) chon(+b.dataset.k3);
+    else if ('k3Quay' in b.dataset) { quay = !quay; G.vx = G.vy = 0; nut(); }
+    else if ('k3Gan' in b.dataset) phong(-10); else if ('k3Xa' in b.dataset) phong(10);
+    else if ('k3Toan' in b.dataset) toan(!el.classList.contains('toan'));
+  };
+  el.addEventListener('click', bam);
+  const doiTM = () => { if (!document.fullscreenElement) toan(false); };
+  document.addEventListener('fullscreenchange', doiTM);
+  cv.addEventListener('webglcontextlost', e => { e.preventDefault(); tex = null; });
+  cv.addEventListener('webglcontextrestored', () => { dungGL(); nap360(muc || 'm'); });
+  // xem thử ảnh trên máy: chỉ mở trong trình duyệt, không gửi đi đâu
+  const thu = f => {
+    if (!f) return; if (!/^image\/(jpeg|png|webp)$/.test(f.type)) { bao('Chọn ảnh JPG, PNG hoặc WEBP.'); return; }
+    ds = ds.filter(a => { if (a.url) URL.revokeObjectURL(a.url); return !a.url; }).concat({ url: URL.createObjectURL(f), cap: 'Ảnh thử: ' + f.name });
+    veDs(); chon(ds.length - 1);
+  };
+  const veDs = () => { $('.k3-ds', el).innerHTML = ds.length < 2 ? '' : ds.map((a, k) => `<button type="button" data-k3="${k}">${esc(a.cap || 'Góc ' + (k + 1))}</button>`).join(''); };
+  const inp = $('input[type=file]', el); inp.onchange = () => { thu(inp.files[0]); inp.value = ''; };
+  el.addEventListener('dragover', e => { e.preventDefault(); el.classList.add('tha'); });
+  el.addEventListener('dragleave', e => { if (!el.contains(e.relatedTarget)) el.classList.remove('tha'); });
+  el.addEventListener('drop', e => { e.preventDefault(); el.classList.remove('tha'); thu(e.dataTransfer.files[0]); });
+  veDs(); if (ds.length) chon(0); else { nut(); bao('Kéo ảnh 360 vào đây hoặc bấm “Thử ảnh trên máy”.'); }
+  requestAnimationFrame(vong);
+  return { goc: G, huy() { chet = true; toan(false); io.disconnect(); document.removeEventListener('fullscreenchange', doiTM); ds.forEach(a => a.url && URL.revokeObjectURL(a.url)); const x = gl.getExtension('WEBGL_lose_context'); if (x) x.loseContext(); } };
+}
+const khung360 = () => `<div class="k3" data-k360><div class="k3-khung"><canvas tabindex="0" role="img" aria-label="Ảnh 360 độ. Kéo hoặc dùng phím mũi tên để nhìn quanh."></canvas><div class="k3-tb" role="status" hidden></div><span class="k3-ten"></span>
+  <div class="k3-nut"><button type="button" data-k3-quay aria-label="Tự quay">⟳</button><button type="button" data-k3-xa aria-label="Thu nhỏ hình">−</button><button type="button" data-k3-gan aria-label="Phóng to hình">+</button><button type="button" data-k3-toan aria-label="Toàn màn hình">⛶</button></div></div>
+  <div class="k3-duoi"><div class="k3-ds"></div><label class="k3-thu">Thử ảnh trên máy<input type="file" accept="image/jpeg,image/png,image/webp"></label><small>Ảnh thử chỉ hiện trên máy đang xem, không lưu lên web.</small></div></div>`;
 
 // ---------- nhận xét (Google Sheet) ----------
 function khungNX(da) {

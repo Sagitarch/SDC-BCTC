@@ -310,6 +310,7 @@ table.b td{padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:t
 .k3-ten:empty{display:none}
 .k3-nut{position:absolute;right:12px;bottom:12px;display:flex;gap:6px}
 .k3-nut button{width:44px;height:44px;border:1px solid rgba(255,255,255,.35);background:rgba(20,18,16,.6);color:#fff;font-size:19px;line-height:1;cursor:pointer}
+.k3-nut button[hidden]{display:none}.k3-nut svg{display:block;margin:auto}
 .k3-nut button[aria-pressed=true]{background:var(--red2);border-color:var(--red2)}
 .k3-duoi{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
 .k3-ds{display:flex;flex-wrap:wrap;gap:8px}.k3-ds:empty{display:none}
@@ -321,7 +322,7 @@ table.b td{padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:t
 .k3.toan{position:fixed;inset:0;z-index:210;margin:0;background:#0E0D0B}
 .k3.toan .k3-khung{aspect-ratio:auto;max-height:none;height:100%}
 .k3.toan canvas{touch-action:none}
-.k3.toan .k3-duoi{position:absolute;left:calc(12px + var(--sl));right:240px;bottom:calc(12px + env(safe-area-inset-bottom));margin:0}
+.k3.toan .k3-duoi{position:absolute;left:calc(12px + var(--sl));right:290px;bottom:calc(12px + env(safe-area-inset-bottom));margin:0}
 .k3.toan .k3-thu,.k3.toan small{display:none}
 .k3.toan .k3-nut{right:calc(12px + var(--sr));bottom:calc(12px + env(safe-area-inset-bottom))}
 .k3.toan .k3-ten{top:calc(12px + env(safe-area-inset-top));left:calc(12px + var(--sl))}
@@ -997,7 +998,7 @@ function xem360(el, ds, tag) {
   const bao = s => { tb.hidden = !s; tb.textContent = s || ''; };
   if (!gl) { bao('Trình duyệt này không hỗ trợ xem 360 độ.'); return { huy() {} }; }
   const DT = matchMedia('(pointer:coarse)').matches, RONG = Math.min(gl.getParameter(gl.MAX_TEXTURE_SIZE), DT ? 6144 : 8192), GIAM = matchMedia('(prefers-reduced-motion:reduce)').matches;
-  const G = { lon: 0, lat: 0, fov: 80, vx: 0, vy: 0 }, ngon = new Map();
+  const G = { lon: 0, lat: 0, lan: 0, fov: 80, vx: 0, vy: 0 }, ngon = new Map();
   let i = 0, luot = 0, quay = !GIAM, muc = '', tex = null, u, chet = false, truoc = 0, can = true, chum = 0, hop = '';
   const dungGL = () => {
     const sh = (t, s) => { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); return o; }, p = gl.createProgram();
@@ -1005,8 +1006,8 @@ function xem360(el, ds, tag) {
     if (gl2) {
       gl.attachShader(p, sh(gl.VERTEX_SHADER, '#version 300 es\nin vec2 a;out vec2 q;void main(){q=a;gl_Position=vec4(a,0.,1.);}'));
       gl.attachShader(p, sh(gl.FRAGMENT_SHADER, `#version 300 es
-        precision highp float;in vec2 q;out vec4 o;uniform sampler2D t;uniform vec2 k;uniform vec2 g;
-        vec2 cau(vec2 p){vec3 d=normalize(vec3(p*k,-1.));float c=cos(g.y),s=sin(g.y);d=vec3(d.x,d.y*c-d.z*s,d.y*s+d.z*c);
+        precision highp float;in vec2 q;out vec4 o;uniform sampler2D t;uniform vec2 k;uniform vec2 g;uniform vec2 l;
+        vec2 cau(vec2 p){vec2 e=p*k;vec3 d=normalize(vec3(e.x*l.x-e.y*l.y,e.x*l.y+e.y*l.x,-1.));float c=cos(g.y),s=sin(g.y);d=vec3(d.x,d.y*c-d.z*s,d.y*s+d.z*c);
           return vec2(fract((atan(d.x,-d.z)+g.x)/6.28318530718+.5),.5-asin(clamp(d.y,-1.,1.))/3.14159265359);}
         vec3 bacBa(vec2 uv,vec2 n){vec2 p=uv*n-.5,i=floor(p),f=p-i;
           vec2 w0=f*(-.5+f*(1.-.5*f)),w1=1.+f*f*(-2.5+1.5*f),w2=f*(.5+f*(2.-1.5*f)),w3=f*f*(-.5+.5*f),w=w1+w2;
@@ -1017,18 +1018,51 @@ function xem360(el, ds, tag) {
           float m=max(length(dx*n),length(dy*n));vec3 c=m<1.2?bacBa(uv,n):vec3(0.);if(m>.9)c=mix(textureGrad(t,uv,dx*.75,dy*.75).rgb,c,1.-smoothstep(.9,1.2,m));o=vec4(c,1.);}`));
     } else {
     gl.attachShader(p, sh(gl.VERTEX_SHADER, 'attribute vec2 a;varying vec2 q;void main(){q=a;gl_Position=vec4(a,0.,1.);}'));
-    gl.attachShader(p, sh(gl.FRAGMENT_SHADER, `precision highp float;varying vec2 q;uniform sampler2D t;uniform vec2 k;uniform vec2 g;
-      void main(){vec3 d=normalize(vec3(q*k,-1.));float c=cos(g.y),s=sin(g.y);d=vec3(d.x,d.y*c-d.z*s,d.y*s+d.z*c);
+    gl.attachShader(p, sh(gl.FRAGMENT_SHADER, `precision highp float;varying vec2 q;uniform sampler2D t;uniform vec2 k;uniform vec2 g;uniform vec2 l;
+      void main(){vec2 e=q*k;vec3 d=normalize(vec3(e.x*l.x-e.y*l.y,e.x*l.y+e.y*l.x,-1.));float c=cos(g.y),s=sin(g.y);d=vec3(d.x,d.y*c-d.z*s,d.y*s+d.z*c);
       float x=atan(d.x,-d.z)+g.x,y=asin(clamp(d.y,-1.,1.));gl_FragColor=texture2D(t,vec2(fract(x/6.28318530718+.5),.5-y/3.14159265359));}`));
     }
     gl.linkProgram(p); gl.useProgram(p);
     gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
     const a = gl.getAttribLocation(p, 'a'); gl.enableVertexAttribArray(a); gl.vertexAttribPointer(a, 2, gl.FLOAT, false, 0, 0);
-    u = { k: gl.getUniformLocation(p, 'k'), g: gl.getUniformLocation(p, 'g') };
+    u = { k: gl.getUniformLocation(p, 'k'), g: gl.getUniformLocation(p, 'g'), l: gl.getUniformLocation(p, 'l') };
   };
   dungGL();
+  // nghiêng, xoay điện thoại để nhìn quanh: đổi góc cảm biến thành hướng nhìn, độ ngẩng và độ nghiêng của khung hình.
+  // N.lech = góc ngang cộng thêm khi kéo tay; N.doc = độ ngẩng khi kéo tay, thả ra thì trở về theo máy
+  const N = { bat: false, f: null, r: null, dich: null, lech: 0, doc: 0, nang: 0, may: 0, goc: null, dat: false, hen: 0, tuDong: true };
+  const camBien = e => {
+    if (e.alpha == null || e.beta == null || e.gamma == null) return;
+    const R = Math.PI / 180, a = e.alpha * R, b = e.beta * R, g = e.gamma * R, o = ((screen.orientation && screen.orientation.angle) || window.orientation || 0) * R;
+    if (o !== N.goc) { N.goc = o; N.f = N.r = null; }   // vừa xoay ngang / dọc màn hình: lấy hướng mới ngay, không trượt dần
+    const ca = Math.cos(a), sa = Math.sin(a), cb = Math.cos(b), sb = Math.sin(b), cg = Math.cos(g), sg = Math.sin(g), co = Math.cos(o), so = Math.sin(o);
+    // cột của ma trận máy → mặt đất (x đông, y bắc, z lên)
+    const X = [ca * cg - sa * sb * sg, sa * cg + ca * sb * sg, -cb * sg], Y = [-sa * cb, ca * cb, sb], Z = [ca * sg + sa * sb * cg, sa * sg - ca * sb * cg, cb * cg];
+    N.dich = { f: Z.map(v => -v), r: X.map((v, k) => v * co - Y[k] * so) };
+  };
+  const theoMay = dt => {
+    if (!N.bat || !N.dich) return;
+    const chuan = v => { const d = Math.hypot(...v) || 1; return v.map(x => x / d); }, m = N.f ? 1 - Math.pow(.96, dt) : 1;   // làm mượt rung tay
+    N.f = chuan(N.dich.f.map((v, k) => (N.f ? N.f[k] : v) * (1 - m) + v * m)); N.r = chuan(N.dich.r.map((v, k) => (N.r ? N.r[k] : v) * (1 - m) + v * m));
+    const [x, y, z] = N.f, lon = Math.atan2(x, y), r0 = [Math.cos(lon), -Math.sin(lon), 0], u0 = [r0[1] * z, -r0[0] * z, r0[0] * y - r0[1] * x];
+    if (!N.dat) { N.lech = G.lon - lon * 180 / Math.PI; N.dat = true; }
+    if (!ngon.size) N.doc *= Math.pow(.996, dt);
+    G.lon = N.lech + lon * 180 / Math.PI; N.may = Math.asin(Math.max(-1, Math.min(1, z))) * 180 / Math.PI; G.lat = N.may + N.nang + N.doc;
+    G.lan = Math.atan2(N.r[0] * u0[0] + N.r[1] * u0[1] + N.r[2] * u0[2], N.r[0] * r0[0] + N.r[1] * r0[1]); can = true;
+  };
+  const nhac = s => { bao(s); setTimeout(() => { if (tb.textContent === s) bao(''); }, 3500); };
+  const tatNghieng = () => { if (!N.bat) return; N.bat = false; clearTimeout(N.hen); removeEventListener('deviceorientation', camBien); Object.assign(N, { f: null, r: null, dich: null, doc: 0, nang: 0, goc: null, dat: false }); G.lan = G.vx = G.vy = 0; can = true; nut(); };
+  const batNghieng = async () => {
+    if (N.bat || !window.DeviceOrientationEvent) return;
+    // iPhone bắt buộc hỏi quyền ngay trong lần chạm
+    if (DeviceOrientationEvent.requestPermission) { let q = ''; try { q = await DeviceOrientationEvent.requestPermission(); } catch (e) {} if (chet) return; if (q !== 'granted') { nhac('Chưa có quyền dùng cảm biến chuyển động. Vẫn kéo tay để nhìn quanh được.'); return; } }
+    if (N.bat || !el.classList.contains('toan')) return;
+    quay = false; G.vx = G.vy = 0; N.bat = true; nut(); addEventListener('deviceorientation', camBien);
+    nhac('Xoay hoặc nghiêng điện thoại để nhìn quanh');
+    N.hen = setTimeout(() => { if (N.bat && !N.dich) { tatNghieng(); nhac('Không nhận được cảm biến chuyển động. Hãy thử mở bằng Safari hoặc Chrome.'); } }, 2000);
+  };
   // góc nhìn ngang tối đa theo khổ màn hình, để màn hình dọc không bị méo
-  const kep = () => { G.fov = Math.max(30, Math.min(100, G.fov)); G.lat = Math.max(-85, Math.min(85, G.lat)); G.lon = ((G.lon % 360) + 540) % 360 - 180; };
+  const kep = () => { G.fov = Math.max(30, Math.min(100, G.fov)); { const m = N.bat ? 90 : 85; G.lat = Math.max(-m, Math.min(m, G.lat)); } G.lon = ((G.lon % 360) + 540) % 360 - 180; };
   const tanDoc = () => { const r = cv.clientWidth / Math.max(1, cv.clientHeight), t = Math.tan(G.fov * Math.PI / 360); return r >= 1 ? t / r : t; };
   const ve = () => {
     const h = Math.min(devicePixelRatio || 1, 2), w = Math.round(cv.clientWidth * h), c = Math.round(cv.clientHeight * h);
@@ -1036,14 +1070,15 @@ function xem360(el, ds, tag) {
     if (cv.width !== w || cv.height !== c) { cv.width = w; cv.height = c; }
     gl.viewport(0, 0, w, c);
     const t = tanDoc();
-    gl.uniform2f(u.k, t * w / c, t); gl.uniform2f(u.g, G.lon * Math.PI / 180, G.lat * Math.PI / 180);
+    gl.uniform2f(u.k, t * w / c, t); gl.uniform2f(u.g, G.lon * Math.PI / 180, G.lat * Math.PI / 180); gl.uniform2f(u.l, Math.cos(G.lan), Math.sin(G.lan));
     if (tex) gl.drawArrays(gl.TRIANGLES, 0, 3); else { gl.clearColor(.055, .05, .043, 1); gl.clear(gl.COLOR_BUFFER_BIT); }
   };
   const vong = t => {
     if (chet) return; requestAnimationFrame(vong);
     const dt = Math.min(50, t - truoc); truoc = t;
     const kt = cv.clientWidth + 'x' + cv.clientHeight; if (kt !== hop) { hop = kt; can = true; }
-    if (!ngon.size) {
+    if (N.bat) { if (!ngon.size && Math.abs(G.vx) > .002) { N.lech += G.vx * dt; G.vx *= Math.pow(.994, dt); } theoMay(dt); }
+    else if (!ngon.size) {
       if (Math.abs(G.vx) + Math.abs(G.vy) > .002) { G.lon += G.vx * dt; G.lat += G.vy * dt; const f = Math.pow(.994, dt); G.vx *= f; G.vy *= f; can = true; }
       else if (quay && tex && hien) { G.lon += dt * .004; can = true; }
     }
@@ -1061,21 +1096,24 @@ function xem360(el, ds, tag) {
     if (gl2) { gl.generateMipmap(gl.TEXTURE_2D); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); const x = gl.getExtension('EXT_texture_filter_anisotropic'); if (x) gl.texParameterf(gl.TEXTURE_2D, x.TEXTURE_MAX_ANISOTROPY_EXT, Math.min(8, gl.getParameter(x.MAX_TEXTURE_MAX_ANISOTROPY_EXT))); }
     if (tex) gl.deleteTexture(tex); tex = m; can = true;
   };
-  const nut = () => { $$('[data-k3]', el).forEach(b => { b.classList.toggle('on', +b.dataset.k3 === i); b.setAttribute('aria-pressed', +b.dataset.k3 === i); }); $('[data-k3-quay]', el).setAttribute('aria-pressed', quay); $('.k3-ten', el).textContent = ds[i] ? ds[i].cap || tag : tag; };
+  const nut = () => { $$('[data-k3]', el).forEach(b => { b.classList.toggle('on', +b.dataset.k3 === i); b.setAttribute('aria-pressed', +b.dataset.k3 === i); }); $('[data-k3-quay]', el).setAttribute('aria-pressed', quay); $('[data-k3-nghieng]', el).setAttribute('aria-pressed', N.bat); $('.k3-ten', el).textContent = ds[i] ? ds[i].cap || tag : tag; };
   const nap360 = async v => {
     const a = ds[i], l = ++luot; if (!a) return;
     if (v !== 'p') bao('Đang tải ảnh 360…');
-    try { const im = await taiAnh(a.url || await srcAnh(a.f, v)); if (chet || l !== luot) return; dua(im); muc = a.url ? 'p' : v; bao(''); if (muc !== 'p') net(); }
+    try { const im = await taiAnh(a.url || await srcAnh(a.f, v)); if (chet || l !== luot) return; dua(im); muc = a.url ? 'p' : v; if (/^Đang tải/.test(tb.textContent)) bao(''); if (muc !== 'p') net(); }
     catch (e) { if (l === luot && v !== 'p') bao(a.url ? e.message : 'Chưa tải được ảnh 360. Kiểm tra mạng rồi mở lại.'); }
   };
   const net = () => { if (muc === 'm' && RONG > 4096 && (!DT || el.classList.contains('toan'))) nap360('p'); };
-  const chon = k => { i = k; muc = ''; Object.assign(G, { lon: ds[i].huong || 0, lat: 0, fov: 80, vx: 0, vy: 0 }); nut(); nap360('m'); };
+  const chon = k => { i = k; muc = ''; Object.assign(G, { lon: ds[i].huong || 0, lat: 0, fov: 80, vx: 0, vy: 0 }); N.dat = false; nut(); nap360('m'); };
   const toan = b => {
     if (el.classList.contains('toan') === b) return;
     el.classList.toggle('toan', b); document.body.style.overflow = b ? 'hidden' : ''; $('[data-k3-toan]', el).setAttribute('aria-label', b ? 'Thu nhỏ' : 'Toàn màn hình'); $('[data-k3-toan]', el).textContent = b ? '✕' : '⛶';
+    if (b && DT && N.tuDong) batNghieng(); if (!b) tatNghieng();
     if (b) { if (el.requestFullscreen) el.requestFullscreen().catch(() => {}); net(); } else if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
     can = true;
   };
+  // về góc nhìn ban đầu; đang nghiêng máy thì lấy tư thế cầm hiện tại làm hướng nhìn thẳng
+  const veGoc = () => { Object.assign(G, { lon: (ds[i] && ds[i].huong) || 0, lat: 0, fov: 80, vx: 0, vy: 0 }); N.doc = 0; N.dat = false; if (N.bat) N.nang = Math.max(-60, Math.min(60, -N.may)); can = true; };
   const phong = d => { G.fov += d; can = true; };
   const dungQuay = () => { if (quay) { quay = false; nut(); } };
   // kéo để nhìn quanh, hai ngón hoặc lăn chuột để phóng
@@ -1083,10 +1121,10 @@ function xem360(el, ds, tag) {
   cv.addEventListener('pointerdown', e => { if (e.button) return; dungQuay(); G.vx = G.vy = 0; ngon.set(e.pointerId, { x: e.clientX, y: e.clientY, t: e.timeStamp }); try { cv.setPointerCapture(e.pointerId); } catch (x) {} if (ngon.size === 2) chum = kc(); });
   cv.addEventListener('pointermove', e => {
     const p = ngon.get(e.pointerId); if (!p) return;
-    const dx = e.clientX - p.x, dy = e.clientY - p.y, dt = Math.max(1, e.timeStamp - p.t); Object.assign(p, { x: e.clientX, y: e.clientY, t: e.timeStamp });
+    const px = e.clientX - p.x, py = e.clientY - p.y, cl = Math.cos(G.lan), sl = Math.sin(G.lan), dx = px * cl + py * sl, dy = py * cl - px * sl, dt = Math.max(1, e.timeStamp - p.t); Object.assign(p, { x: e.clientX, y: e.clientY, t: e.timeStamp });
     if (ngon.size === 2) { const c = kc(); if (c && chum) G.fov *= chum / c; chum = c; can = true; return; }
     const d = Math.atan(tanDoc()) * 360 / Math.PI / cv.clientHeight;
-    G.lon -= dx * d; G.lat += dy * d; G.vx = -dx * d / dt; G.vy = dy * d / dt; can = true;
+    if (N.bat) { N.lech -= dx * d; N.doc += dy * d; } else { G.lon -= dx * d; G.lat += dy * d; } G.vx = -dx * d / dt; G.vy = dy * d / dt; can = true;
   });
   const tha = e => { const p = ngon.get(e.pointerId); if (!p) return; ngon.delete(e.pointerId); if (GIAM || ngon.size || e.type === 'pointercancel' || e.timeStamp - p.t > 60) G.vx = G.vy = 0; };
   cv.addEventListener('pointerup', tha); cv.addEventListener('pointercancel', tha);
@@ -1101,7 +1139,9 @@ function xem360(el, ds, tag) {
   const bam = e => {
     const b = e.target.closest('button'); if (!b) return;
     if (b.dataset.k3) chon(+b.dataset.k3);
-    else if ('k3Quay' in b.dataset) { quay = !quay; G.vx = G.vy = 0; nut(); }
+    else if ('k3Nghieng' in b.dataset) { N.tuDong = !N.bat; if (N.bat) tatNghieng(); else if (el.classList.contains('toan')) batNghieng(); else toan(true); }
+    else if ('k3Quay' in b.dataset) { tatNghieng(); quay = !quay; G.vx = G.vy = 0; nut(); }
+    else if ('k3Goc' in b.dataset) veGoc();
     else if ('k3Gan' in b.dataset) phong(-10); else if ('k3Xa' in b.dataset) phong(10);
     else if ('k3Toan' in b.dataset) toan(!el.classList.contains('toan'));
   };
@@ -1121,12 +1161,13 @@ function xem360(el, ds, tag) {
   el.addEventListener('dragover', e => { e.preventDefault(); el.classList.add('tha'); });
   el.addEventListener('dragleave', e => { if (!el.contains(e.relatedTarget)) el.classList.remove('tha'); });
   el.addEventListener('drop', e => { e.preventDefault(); el.classList.remove('tha'); thu(e.dataTransfer.files[0]); });
+  $('[data-k3-nghieng]', el).hidden = !DT || !window.DeviceOrientationEvent;
   veDs(); if (ds.length) chon(0); else { nut(); bao('Kéo ảnh 360 vào đây hoặc bấm “Thử ảnh trên máy”.'); }
   requestAnimationFrame(vong);
-  return { goc: G, huy() { chet = true; toan(false); io.disconnect(); document.removeEventListener('fullscreenchange', doiTM); ds.forEach(a => a.url && URL.revokeObjectURL(a.url)); const x = gl.getExtension('WEBGL_lose_context'); if (x) x.loseContext(); } };
+  return { goc: G, huy() { chet = true; toan(false); tatNghieng(); io.disconnect(); document.removeEventListener('fullscreenchange', doiTM); ds.forEach(a => a.url && URL.revokeObjectURL(a.url)); const x = gl.getExtension('WEBGL_lose_context'); if (x) x.loseContext(); } };
 }
 const khung360 = () => `<div class="k3" data-k360><div class="k3-khung"><canvas tabindex="0" role="img" aria-label="Ảnh 360 độ. Kéo hoặc dùng phím mũi tên để nhìn quanh."></canvas><div class="k3-tb" role="status" hidden></div><span class="k3-ten"></span>
-  <div class="k3-nut"><button type="button" data-k3-quay aria-label="Tự quay">⟳</button><button type="button" data-k3-xa aria-label="Thu nhỏ hình">−</button><button type="button" data-k3-gan aria-label="Phóng to hình">+</button><button type="button" data-k3-toan aria-label="Toàn màn hình">⛶</button></div></div>
+  <div class="k3-nut"><button type="button" data-k3-nghieng aria-label="Nghiêng điện thoại để nhìn quanh" hidden><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="4" width="8" height="16" rx="1.6"/><path d="M5 8.5C3.4 10.6 3.4 13.4 5 15.5M19 8.5c1.6 2.1 1.6 4.9 0 7"/></svg></button><button type="button" data-k3-quay aria-label="Tự quay">⟳</button><button type="button" data-k3-goc aria-label="Về góc nhìn ban đầu" title="Về góc nhìn ban đầu"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/></svg></button><button type="button" data-k3-xa aria-label="Thu nhỏ hình">−</button><button type="button" data-k3-gan aria-label="Phóng to hình">+</button><button type="button" data-k3-toan aria-label="Toàn màn hình">⛶</button></div></div>
   <div class="k3-duoi"><div class="k3-ds"></div><label class="k3-thu">Thử ảnh trên máy<input type="file" accept="image/jpeg,image/png,image/webp"></label><small>Ảnh thử chỉ hiện trên máy đang xem, không lưu lên web.</small></div></div>`;
 
 // ---------- nhận xét (Google Sheet) ----------

@@ -997,9 +997,9 @@ function xem360(el, ds, tag) {
   const cv = $('canvas', el), tb = $('.k3-tb', el), kieu = { antialias: false, alpha: false }, gl2 = cv.getContext('webgl2', kieu), gl = gl2 || cv.getContext('webgl', kieu);
   const bao = s => { tb.hidden = !s; tb.textContent = s || ''; };
   if (!gl) { bao('Trình duyệt này không hỗ trợ xem 360 độ.'); return { huy() {} }; }
-  const DT = matchMedia('(pointer:coarse)').matches, RONG = Math.min(gl.getParameter(gl.MAX_TEXTURE_SIZE), DT ? 6144 : 8192), GIAM = matchMedia('(prefers-reduced-motion:reduce)').matches;
+  const DT = matchMedia('(pointer:coarse)').matches, RONG = Math.min(gl.getParameter(gl.MAX_TEXTURE_SIZE), DT ? 6144 : 12288), GIAM = matchMedia('(prefers-reduced-motion:reduce)').matches;
   const G = { lon: 0, lat: 0, lan: 0, fov: 80, vx: 0, vy: 0 }, ngon = new Map();
-  let i = 0, luot = 0, quay = !GIAM, muc = '', tex = null, u, chet = false, truoc = 0, can = true, chum = 0, hop = '';
+  let i = 0, luot = 0, quay = !GIAM, muc = '', xinX = false, tex = null, u, chet = false, truoc = 0, can = true, chum = 0, hop = '';
   const dungGL = () => {
     const sh = (t, s) => { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); return o; }, p = gl.createProgram();
     // WebGL2: phóng to thì nội suy bậc ba (giữ nét), thu nhỏ thì dùng mipmap và lọc nghiêng (không răng cưa)
@@ -1070,6 +1070,7 @@ function xem360(el, ds, tag) {
     if (cv.width !== w || cv.height !== c) { cv.width = w; cv.height = c; }
     gl.viewport(0, 0, w, c);
     const t = tanDoc();
+    if (muc === 'p' && !xinX && !DT && ds[i].x && RONG >= ds[i].x && c / 2 / t * Math.PI / 180 > 23) { xinX = true; nap360('x'); }   // phóng to hoặc màn hình lớn: lấy bản gốc đủ nét
     gl.uniform2f(u.k, t * w / c, t); gl.uniform2f(u.g, G.lon * Math.PI / 180, G.lat * Math.PI / 180); gl.uniform2f(u.l, Math.cos(G.lan), Math.sin(G.lan));
     if (tex) gl.drawArrays(gl.TRIANGLES, 0, 3); else { gl.clearColor(.055, .05, .043, 1); gl.clear(gl.COLOR_BUFFER_BIT); }
   };
@@ -1090,21 +1091,23 @@ function xem360(el, ds, tag) {
   const dua = im => {
     let nguon = im; const w = im.naturalWidth, h = im.naturalHeight, r = Math.min(1, RONG / w, RONG / h);
     if (r < 1) { nguon = document.createElement('canvas'); nguon.width = Math.floor(w * r); nguon.height = Math.floor(h * r); nguon.getContext('2d').drawImage(im, 0, 0, nguon.width, nguon.height); }
+    while (gl.getError() && !gl.isContextLost());
     const m = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, m);
     [[gl.TEXTURE_WRAP_S, gl2 ? gl.REPEAT : gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR]].forEach(([a, b]) => gl.texParameteri(gl.TEXTURE_2D, a, b));
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, nguon);
+    if (tex && gl.getError()) { gl.deleteTexture(m); gl.bindTexture(gl.TEXTURE_2D, tex); return; }   // máy không đủ bộ nhớ cho bản nét hơn: giữ bản đang có
     if (gl2) { gl.generateMipmap(gl.TEXTURE_2D); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); const x = gl.getExtension('EXT_texture_filter_anisotropic'); if (x) gl.texParameterf(gl.TEXTURE_2D, x.TEXTURE_MAX_ANISOTROPY_EXT, Math.min(8, gl.getParameter(x.MAX_TEXTURE_MAX_ANISOTROPY_EXT))); }
     if (tex) gl.deleteTexture(tex); tex = m; can = true;
   };
   const nut = () => { $$('[data-k3]', el).forEach(b => { b.classList.toggle('on', +b.dataset.k3 === i); b.setAttribute('aria-pressed', +b.dataset.k3 === i); }); $('[data-k3-quay]', el).setAttribute('aria-pressed', quay); $('[data-k3-nghieng]', el).setAttribute('aria-pressed', N.bat); $('.k3-ten', el).textContent = ds[i] ? ds[i].cap || tag : tag; };
   const nap360 = async v => {
     const a = ds[i], l = ++luot; if (!a) return;
-    if (v !== 'p') bao('Đang tải ảnh 360…');
-    try { const im = await taiAnh(a.url || await srcAnh(a.f, v)); if (chet || l !== luot) return; dua(im); muc = a.url ? 'p' : v; if (/^Đang tải/.test(tb.textContent)) bao(''); if (muc !== 'p') net(); }
-    catch (e) { if (l === luot && v !== 'p') bao(a.url ? e.message : 'Chưa tải được ảnh 360. Kiểm tra mạng rồi mở lại.'); }
+    if (v === 'm') bao('Đang tải ảnh 360…');
+    try { const im = await taiAnh(a.url || await srcAnh(a.f, v)); if (chet || l !== luot) return; dua(im); muc = a.url ? 'p' : v; if (/^Đang tải/.test(tb.textContent)) bao(''); if (muc === 'm') net(); }
+    catch (e) { if (l === luot && v === 'm') bao(a.url ? e.message : 'Chưa tải được ảnh 360. Kiểm tra mạng rồi mở lại.'); }
   };
   const net = () => { if (muc === 'm' && RONG > 4096 && (!DT || el.classList.contains('toan'))) nap360('p'); };
-  const chon = k => { i = k; muc = ''; Object.assign(G, { lon: ds[i].huong || 0, lat: 0, fov: 80, vx: 0, vy: 0 }); N.dat = false; nut(); nap360('m'); };
+  const chon = k => { i = k; muc = ''; xinX = false; Object.assign(G, { lon: ds[i].huong || 0, lat: 0, fov: 80, vx: 0, vy: 0 }); N.dat = false; nut(); nap360('m'); };
   const toan = b => {
     if (el.classList.contains('toan') === b) return;
     el.classList.toggle('toan', b); document.body.style.overflow = b ? 'hidden' : ''; $('[data-k3-toan]', el).setAttribute('aria-label', b ? 'Thu nhỏ' : 'Toàn màn hình'); $('[data-k3-toan]', el).textContent = b ? '✕' : '⛶';
